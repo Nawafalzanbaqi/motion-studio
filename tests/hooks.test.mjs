@@ -43,6 +43,7 @@ test('T6.1 a subagent from start to stop: status, task, model, video, tokens', a
   await send('SubagentStart', { agent_id: 'a1', agent_type: 'scene-builder' }, 2);
   let agent = studio('agents.json').agents.find((item) => item.id === 'a1');
   assert.deepEqual([agent.type, agent.status, agent.task, agent.model], ['scene-builder', 'running', 'Build s01', 'claude-sonnet-5-6']);
+  assert.ok(agent.log.endsWith('agent-a1.jsonl') && studio('agents.json').agents.find((item) => item.type === 'director').log === main, 'the dashboard sees from the log file whether the agent still works');
 
   const user = JSON.stringify({ type: 'user', message: { content: 'Build s01 of the video demo in ar' } }) + '\n';
   const file = write('log/session-1/subagents/agent-a1.jsonl', user + answer('m1', 10) + answer('m1', 10) + answer('m2', 20));
