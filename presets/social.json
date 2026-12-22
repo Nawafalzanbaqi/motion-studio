@@ -10,6 +10,7 @@
   "works_muted": true,
   "structure": ["hook on frame 0", "one idea", "payoff", "cta"],
   "outputs": { "languages": ["ar", "en"], "aspects": ["9x16", "16x9"], "extras": ["reel_cover", "srt"] },
+  "stage_seconds": { "brief": 60, "script": 120, "storyboard": 120, "audio": 90, "scenes": 300, "check": 60, "qa": 180, "render": 180, "adapt": 480, "deliver": 60 },
   "loudness_lufs": -14,
   "asset_approval_over_credits": 500
 }

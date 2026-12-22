@@ -159,15 +159,15 @@ export async function record(payload, { root = projectRoot(), now = new Date().t
 
     // A session that began before the hooks existed is counted from now on.
     if (event === 'prompt' || event === 'stop') sessions[session] ??= { offset: logSize() };
-    if (event === 'prompt') Object.assign(agentOf(session, 'director'), { status: 'running', started: now, finished: null });
+    if (event === 'prompt') Object.assign(agentOf(session, 'director'), { status: 'running', started: now, finished: null, log: payload.transcript_path });
 
     if (event === 'agent_start') {
-      const { task, model } = agentDetails(payload);
+      const { task, model, file: log } = agentDetails(payload);
       const agent = agentOf(payload.agent_id, payload.agent_type);
       const slug = activeVideo(root)?.slug ?? null;
       const isOver = agent.finished && agent.finished >= now; // its stop was logged while this call waited
       if (!isOver) Object.assign(agent, { status: 'running', started: now, finished: null });
-      Object.assign(agent, { task: task ?? agent.task, model: agent.model ?? model ?? null, slug: agent.slug ?? slug });
+      Object.assign(agent, { task: task ?? agent.task, model: agent.model ?? model ?? null, slug: agent.slug ?? slug, log });
       Object.assign(entry, { agent: agent.type, agent_id: agent.id, task: agent.task, model: agent.model, slug });
     }
 

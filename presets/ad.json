@@ -8,6 +8,7 @@
   "captions": "always",
   "structure": ["hook", "problem or desire", "product", "proof", "cta"],
   "outputs": { "languages": ["ar", "en"], "aspects": ["16x9", "9x16"], "extras": ["youtube_thumbnail", "reel_cover", "srt"] },
+  "stage_seconds": { "brief": 90, "script": 180, "storyboard": 180, "audio": 150, "scenes": 600, "check": 90, "qa": 240, "render": 420, "adapt": 1200, "deliver": 90 },
   "loudness_lufs": -14,
   "asset_approval_over_credits": 500
 }

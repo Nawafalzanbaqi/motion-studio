@@ -37,6 +37,7 @@ Use Fable only when the producer asks for it.
 Giving work to an agent:
 - Name the slug, language, aspect and scene id. Add the producer's notes in their own words. The agent finds the files itself.
 - Answers start with `DONE`, `PASS`, `FAIL`, `NEEDS APPROVAL` or `BLOCKED`. Take `NEEDS APPROVAL` to the producer with the amount. After a yes, start the agent again and state the approved credits.
+- Write the short task description in the producer's language: the dashboard shows it.
 - Agents do not see this file. Their rules are in `.claude/agents/`.
 
 ## Rules that never bend
@@ -86,6 +87,7 @@ Giving work to an agent:
 | `node tools/check.mjs <slug>` | HyperFrames check plus the Arabic and brand rules |
 | `node tools/cost-log.mjs show` | Tokens, credits and time per video |
 | `node tools/lessons.mjs --help` | Saves what the producer liked or rejected |
+| `npm run dashboard` | Live board on http://localhost:4317, uses no tokens. See `docs/dashboard.md` |
 | `npm run el:check` | ElevenLabs plan and remaining credits |
 | `npm run el:voices` | Voice list for the producer to choose from |
 | `npm run theme` | Rebuilds the shared CSS from the brand file |
@@ -105,4 +107,4 @@ This PC has 8 GB of memory: run one render or check at a time, and nothing heavy
 `state.mjs approve` commits the video by itself: `video(<slug>): <stage> approved`. Never commit `.env` or anything in `videos/*/out/`.
 
 ## Build status
-The studio itself is being built in phases. Done: 0 to 6. Next: 7 dashboard, 8 tests, 9 real test video. Remove this section after Phase 9.
+The studio itself is being built in phases. Done: 0 to 7. Next: 8 tests, 9 real test video. Remove this section after Phase 9.

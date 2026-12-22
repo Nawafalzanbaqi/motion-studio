@@ -8,6 +8,7 @@
   "captions": "optional",
   "structure": ["question", "one idea per scene", "summary", "cta"],
   "outputs": { "languages": ["ar", "en"], "aspects": ["16x9", "9x16"], "extras": ["youtube_thumbnail", "reel_cover", "srt"] },
+  "stage_seconds": { "brief": 120, "script": 360, "storyboard": 360, "audio": 300, "scenes": 1500, "check": 180, "qa": 420, "render": 1080, "adapt": 3300, "deliver": 150 },
   "loudness_lufs": -14,
   "asset_approval_over_credits": 1000
 }

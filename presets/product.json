@@ -9,6 +9,7 @@
   "needs": ["product_images"],
   "structure": ["product reveal", "features, one per scene", "proof", "price or offer", "cta"],
   "outputs": { "languages": ["ar", "en"], "aspects": ["16x9", "9x16"], "extras": ["youtube_thumbnail", "reel_cover", "srt"] },
+  "stage_seconds": { "brief": 90, "script": 240, "storyboard": 240, "audio": 240, "scenes": 900, "check": 120, "qa": 300, "render": 600, "adapt": 1800, "deliver": 120 },
   "loudness_lufs": -14,
   "asset_approval_over_credits": 1000
 }

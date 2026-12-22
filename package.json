@@ -8,6 +8,7 @@
     "node": ">=22.19.0"
   },
   "scripts": {
+    "dashboard": "node dashboard/server.mjs",
     "theme": "node tools/theme.mjs",
     "allow": "node tools/allow-commands.mjs",
     "el:key": "node tools/set-key.mjs",
@@ -17,6 +18,7 @@
     "test:agents": "node --test tests/agents.test.mjs",
     "test:tools": "node --test tests/tools.test.mjs",
     "test:hooks": "node --test tests/hooks.test.mjs",
+    "test:dashboard": "node --test tests/dashboard.test.mjs",
     "test:el": "node --test tests/elevenlabs.test.mjs"
   }
 }

@@ -3,14 +3,11 @@
 Work that was put off on purpose. Remove a line when it is done.
 
 ## Waiting for the ElevenLabs API key (put off by the producer on 2026-12-22)
-- [ ] Add the key. The producer wants to do this from the dashboard; `npm run el:key` works today.
+- [ ] Add the key: the button on the dashboard, or `npm run el:key`.
 - [ ] T1.1 `npm run el:check` prints the plan and remaining credits.
 - [ ] T1.2 `npm run el:voices` lists Arabic and English voices. The producer picks one of each -> `brand/voices.json`.
 - [ ] T1.3 Real micro voiceover "اختبار الصوت": mp3, timestamps and a valid `captions.ar.srt`.
 - [ ] Phase 8 `npm run doctor` (key and credits checks) and Phase 9 (real run) also need the key.
-
-## Decide in Phase 7
-- [ ] Key entry in the dashboard. The brief says the dashboard is read-only, so this needs one exception: a save-only field that works on this PC only and never shows the key back.
 
 ## Before the first render
 - [ ] T0.2 `hyperframes doctor` wants 2 GB of free memory. It measured 0.8 GB on 2026-12-22.
@@ -24,14 +21,16 @@ Work that was put off on purpose. Remove a line when it is done.
 - [ ] The allow list. Claude may not widen its own permissions, so the producer runs `npm run allow`.
 
 ## Phase 7
-- [ ] `tokens` in the logs are input, output and new cache. Cache reads are kept apart in `cache_read`. Say so on the dashboard.
-- [ ] The `compact` event also has to appear in the activity log (second half of T6.5). The live run of 2026-12-22 left a real one in `.studio/events.jsonl`.
+- [ ] The producer opens the board once in VS Code (`Simple Browser: Show`). It was tested in the browser of the app.
+- [ ] When the Arabic font is in `brand/fonts/`, serve it on the board too. The board loads nothing from the internet, so it uses Segoe UI until then.
+- [ ] `stage_seconds` in the presets are guesses. Compare them with `node tools/cost-log.mjs show` after the first real videos.
 
 ## Phase 8
 - [ ] `npm run doctor`: then point `/doctor` at it.
 - [ ] The HyperFrames skills live in the Windows user account, not in the project. On another PC run `npx hyperframes skills update` (add to README.ar.md and `npm run doctor`).
 
 ## Phase 9
+- [ ] T7.4: the board updates live during the run. Seen so far with a test video only.
 - [ ] README.ar.md: mention `/autocompact` as an option for very long batch sessions. The default (400K on this model) stays.
 
 ## When needed
