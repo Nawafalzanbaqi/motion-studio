@@ -67,6 +67,12 @@ test('T6.1 a start that is logged after the stop does not bring the agent back',
   assert.equal(studio('agents.json').agents[0].status, 'running', 'a new message wakes it up');
 });
 
+test('T6.1 nameless helpers of the app are not part of the team', async () => {
+  await send('UserPromptSubmit', {}, 1);
+  await send('SubagentStop', { agent_id: 'x1', agent_type: '' }, 2);
+  assert.deepEqual([jsonl('events.jsonl').length, studio('agents.json').agents.map((a) => a.type)], [1, ['director']]);
+});
+
 test('T6.1 the main session: every turn counts once, unfinished lines wait', async () => {
   await send('SessionStart', { source: 'startup', model: 'claude-opus-5-6' }, 0);
   await send('UserPromptSubmit', {}, 1);

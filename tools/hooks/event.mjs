@@ -130,6 +130,7 @@ function videoInTask(lines, root) {
 export async function record(payload, { root = projectRoot(), now = new Date().toISOString() } = {}) {
   const event = EVENTS[payload.hook_event_name];
   if (!event) return '';
+  if (event.startsWith('agent_') && !payload.agent_type) return ''; // small helpers of the app itself, not of the team
   const dir = path.join(root, '.studio');
   fs.mkdirSync(dir, { recursive: true });
   const file = (name) => path.join(dir, name);
@@ -196,7 +197,7 @@ export async function record(payload, { root = projectRoot(), now = new Date().t
     }
 
     fs.appendFileSync(file('events.jsonl'), JSON.stringify(entry) + '\n');
-    const recent = agents.sort((a, b) => (a.started < b.started ? 1 : -1)).slice(0, KEEP_AGENTS);
+    const recent = agents.filter((agent) => agent.type).sort((a, b) => (a.started < b.started ? 1 : -1)).slice(0, KEEP_AGENTS);
     replaceJson(file('agents.json'), { updated: now, agents: recent });
     replaceJson(file('sessions.json'), Object.fromEntries(Object.entries(sessions).slice(-KEEP_AGENTS)));
     return output;
