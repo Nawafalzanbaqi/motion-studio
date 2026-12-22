@@ -397,7 +397,7 @@ test('T5.2 the eleven commands have a valid header', () => {
 
 test('every tool and script that agents, commands and guides name exists', () => {
   const { scripts } = json(path.join(project, 'package.json'));
-  const sources = [path.join(project, 'CLAUDE.md'), path.join(project, 'docs/pipeline.md'), ...['.claude/agents', '.claude/commands'].flatMap((dir) => fs.readdirSync(path.join(project, dir)).map((file) => path.join(project, dir, file)))];
+  const sources = [path.join(project, 'CLAUDE.md'), path.join(project, 'docs/pipeline.md'), path.join(project, 'docs/TESTING.md'), ...['.claude/agents', '.claude/commands'].flatMap((dir) => fs.readdirSync(path.join(project, dir)).map((file) => path.join(project, dir, file)))];
   const help = {};
   for (const file of sources) {
     const text = fs.readFileSync(file, 'utf8');

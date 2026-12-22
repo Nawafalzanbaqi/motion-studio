@@ -51,7 +51,7 @@ In a terminal:
 | `npm run libs` | Lists the libraries. `npm run libs -- update` updates them, `npm run libs -- set gsap 3.15.0` picks another version |
 | `npm run update` | Installs the newest version of the studio |
 | `npm run smoke` | Renders a 3-second test in both sizes, without credits |
-| `npm test` | All tests, without credits |
+| `npm test` | All tests, without credits. The full checklist: [docs/TESTING.md](docs/TESTING.md) |
 
 ## Your work stays yours
 

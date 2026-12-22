@@ -93,6 +93,7 @@ Giving work to an agent:
 | `npm run el:voices` | Voice list for the producer to choose from |
 | `npm run setup`, `connect`, `doctor` | First run, accounts, check of this PC |
 | `npm run libs` | Libraries: list, update, other versions |
+| `npm test` | All automatic tests, about 15 s. Every other test: `docs/TESTING.md` |
 | `npm run smoke` | 3-second test render in both sizes. After changing a library |
 | `npm run theme` | Rebuilds the shared CSS from the brand file |
 | `node tools/elevenlabs.mjs --help` | Voiceover, music and effects |
@@ -113,4 +114,4 @@ This PC has 8 GB of memory: run one render or check at a time, and nothing heavy
 - Changes to the studio itself are public. Read `docs/publishing.md` before you commit one.
 
 ## Build status
-The studio itself is being built in phases. Done: 0 to 7. Next: 8 tests, 9 real test video. Remove this section after Phase 9.
+The studio itself is being built in phases. Done: 0 to 8. Next: 9 real test video. Remove this section after Phase 9.

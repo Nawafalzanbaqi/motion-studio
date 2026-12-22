@@ -79,7 +79,7 @@ npm run setup
 | `npm run libs -- set gsap 3.15.0` | يختار نسخة أخرى من مكتبة |
 | `npm run update` | يثبّت أحدث نسخة من الاستوديو |
 | `npm run smoke` | رندر تجريبي من 3 ثوانٍ بالمقاسين، دون أرصدة |
-| `npm test` | كل الاختبارات، دون أرصدة |
+| `npm test` | كل الاختبارات، دون أرصدة. القائمة الكاملة: [docs/TESTING.md](docs/TESTING.md) |
 
 ## 7. عملك يبقى لك
 
