@@ -49,7 +49,7 @@ npm run setup
 
 افتح المجلد في Claude Code واكتب `/new-video`. سيسألك عن الفيديو، ثم يعرض عليك السكربت والستوريبورد وينتظر `/approve`. إن أردت تعديلًا فاكتب `/reject` مع ملاحظتك، أو قلها بكلامك.
 
-بعد نجاح المراجعة يُخرج `/render` الملفات النهائية، وتجدها في `videos/<اسم الفيديو>/out`.
+بعد نجاح المراجعة يُخرج `/render` الملفات النهائية، وتجدها في <code dir="ltr">videos/my-video/out</code>، حيث `my-video` هو اسم الفيديو.
 
 ## 5. لوحة المتابعة
 
@@ -57,7 +57,16 @@ npm run setup
 
 ## 6. الأوامر
 
-داخل Claude Code: `/new-video` `/approve` `/reject` `/status` `/adapt` `/render` `/hooks` `/save-as-preset` `/batch` `/doctor` `/update`
+داخل Claude Code:
+
+</div>
+
+```
+/new-video  /approve  /reject  /status  /adapt  /render
+/hooks  /save-as-preset  /batch  /doctor  /update
+```
+
+<div dir="rtl">
 
 في الطرفية:
 

@@ -135,7 +135,7 @@ export async function main(argv) {
   // The files on disk are new now, so the rest runs in a fresh process.
   const after = spawnSync(process.execPath, [path.join(home, 'tools', 'setup.mjs'), 'files'], { stdio: 'inherit' });
   const { version: now } = JSON.parse(readText(path.join(home, 'package.json')));
-  args.print({ version: now, changed, saved }, [`Updated: ${version} -> ${now}`, news, ...(saved.length ? ['Your copies:', ...saved.map((name) => `  ${name}`)] : []), 'Now restart the dashboard and start a new conversation in Claude Code.'].filter(Boolean).join('\n'));
+  args.print({ version: now, changed, saved }, [version === now ? `Updated to the newest files of version ${now}` : `Updated: ${version} -> ${now}`, news, ...(saved.length ? ['Your copies:', ...saved.map((name) => `  ${name}`)] : []), 'Now restart the dashboard and start a new conversation in Claude Code.'].filter(Boolean).join('\n'));
   if (after.status !== 0) process.exitCode = 1;
 }
 
