@@ -11,7 +11,7 @@ Each video lives in `videos/<slug>/`. A stage is finished only when its gate pas
 | 3 | storyboard ⛔ | storyboarder | `storyboard.json` | Valid JSON, unique scene ids, text for every language, layout notes for every aspect. **The producer approved it** |
 | 4 | audio ∥ assets | audio, assets | `audio/`, `assets/manifest.json` | Voiceover, timestamps and captions per language. Every file named in the storyboard exists |
 | 5 | scenes | scene-builder, one per scene | `hf/compositions/<lang>/<scene>.html` | Scene count matches the storyboard. Lint is clean. Durations match the audio within 0.2 s |
-| 6 | check | Director | `review/check.json` | `hyperframes check` has no errors and the Arabic rules pass |
+| 6 | check | Director | `review/check.<lang>_<aspect>.json` | `hyperframes check` has no errors and the Arabic rules pass |
 | 7 | visual QA | qa-reviewer | `review/report.json` | Verdict is pass. At most 2 fix rounds, then ask the producer |
 | 8 | master render | renderer | `out/` | Right size and duration, video and audio streams present |
 | 9 | adapt | adapter, renderer | `out/` | Every language and aspect in the brief exists |
@@ -43,8 +43,14 @@ After the storyboard is approved, build 3 different hooks of 3 seconds. Render e
 | Frames for review | `npx hyperframes snapshot --review` |
 | Draft of a part | `npx hyperframes render --start <s> --end <s> -q draft` |
 | Final file | `npx hyperframes render -q delivery` |
+| Move on after a finished stage | `node tools/state.mjs advance <slug>` (runs the gate) |
+| See why a gate fails | `node tools/gate.mjs <slug>` |
+| Producer's answer | `node tools/state.mjs approve` or `reject` |
+| Failed visual review | `node tools/state.mjs fix-round <slug>` |
+| Cuts and beats | `node tools/beats.mjs <slug>` |
+| Cost and time | `node tools/cost-log.mjs show <slug>` |
 
-Exact options are in `docs/cli/`. The commands for state, gates and costs arrive in Phase 5.
+Exact options are in `docs/cli/` and in `--help` of each tool.
 
 ## Versions
 

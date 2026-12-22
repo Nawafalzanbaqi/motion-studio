@@ -74,8 +74,8 @@ export function toWords(alignment) {
   return words;
 }
 
-/** Groups words into subtitle cues, breaking at sentence ends, pauses and length limits. */
-export function toCues(words, options = {}) {
+/** Splits words into groups at sentence ends, pauses and length limits. */
+export function groupWords(words, options = {}) {
   const { maxChars, maxWords, maxSeconds, maxGap } = { ...CUE_DEFAULTS, ...options };
   const groups = [];
   for (const word of words) {
@@ -90,6 +90,11 @@ export function toCues(words, options = {}) {
     if (startNew) groups.push([word]);
     else group.push(word);
   }
+  return groups;
+}
+
+export function toCues(words, options = {}) {
+  const groups = groupWords(words, options);
   return groups.map((group, index) => {
     const start = group[0].start;
     const nextStart = groups[index + 1]?.[0].start ?? Infinity;
@@ -130,6 +135,60 @@ export function validateSrt(srt) {
     previousEnd = end;
   });
   return { ok: errors.length === 0, cues: blocks.length, errors };
+}
+
+const LATIN = /^[^\p{L}]*\p{Script=Latin}/u;
+const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+/**
+ * Groups for captions in the picture: every sentence is cut where it reads best. Breaks after a comma are preferred,
+ * breaks after a short word ("for", "في") or inside a Latin name are avoided.
+ */
+export function readableGroups(words, lang, { maxChars = 30, maxWords = 5, maxSeconds = 3 } = {}) {
+  const sentences = groupWords(words, { maxChars: Infinity, maxWords: Infinity, maxSeconds: Infinity });
+  return sentences.flatMap((sentence) => {
+    const best = [{ cost: 0, from: 0 }]; // best[n]: cheapest way to cut the first n words
+    for (let end = 1; end <= sentence.length; end++) {
+      best[end] = { cost: Infinity, from: end - 1 };
+      for (let from = end - 1; from >= Math.max(0, end - maxWords); from--) {
+        const group = sentence.slice(from, end);
+        const length = group.map((item) => item.word).join(' ').length;
+        if (group.length > 1 && (length > maxChars || group.at(-1).end - group[0].start > maxSeconds)) break;
+        let cost = best[from].cost + 1 + (1 - Math.min(length, maxChars) / maxChars) ** 2;
+        if (end < sentence.length) {
+          const last = group.at(-1).word;
+          if (/[,،;؛:]$/.test(last)) cost -= 0.6;
+          else if ([...last].length <= 3) cost += 0.5;
+          if (lang === 'ar' && LATIN.test(last) && LATIN.test(sentence[end].word)) cost += 2;
+        }
+        if (cost < best[end].cost) best[end] = { cost, from };
+      }
+    }
+    const groups = [];
+    for (let end = sentence.length; end > 0; end = best[end].from) groups.unshift(sentence.slice(best[end].from, end));
+    return groups;
+  });
+}
+
+/**
+ * Puts the words into the caption component: short blocks, one at a time, every word with the second it is spoken.
+ * Latin names inside Arabic lines are joined with &nbsp; so a line break never splits them (docs/rules-ar.md).
+ */
+export function fillCaptions(template, words, lang, total) {
+  const groups = readableGroups(words, lang);
+  const blocks = groups.map((group, i) => {
+    const start = group[0].start;
+    const limit = groups[i + 1]?.[0].start ?? total;
+    const end = Math.min(limit, Math.max(group.at(-1).end + 0.3, start + 0.7));
+    const spans = group.map((item, n) => {
+      const joined = lang === 'ar' && n > 0 && LATIN.test(item.word) && LATIN.test(group[n - 1].word);
+      return `${n === 0 ? '' : joined ? '&nbsp;' : ' '}<span data-at="${round(item.start)}">${escape(item.word)}</span>`;
+    }).join('');
+    return `    <div id="cap-${lang}-${i + 1}" class="clip cap-group" data-start="${round(start)}" data-duration="${round(end - start)}" data-track-index="0"><span class="cap-line">${spans}</span></div>`;
+  });
+  const marked = /(<!-- groups:start[^>]*-->\n)[\s\S]*?(\n\s*<!-- groups:end -->)/;
+  if (!marked.test(template)) throw new StudioError('The caption component has no groups:start and groups:end marks');
+  return template.replace(marked, (_, open, close) => open + blocks.join('\n') + close);
 }
 
 const HELP = `Usage: node tools/captions.mjs --alignment <file.alignment.json> --lang ar|en --out-dir <folder> [--max-chars 38] [--max-words 7] [--json]

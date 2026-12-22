@@ -80,6 +80,12 @@ Giving work to an agent:
 
 | Command | Does |
 |---|---|
+| `node tools/state.mjs status` | Where every video stands. Also `advance`, `approve`, `reject`, `fix-round` |
+| `node tools/gate.mjs <slug>` | Why a stage is not finished |
+| `node tools/assemble.mjs root <slug> <lang> <aspect>` | `hf/index.html` for one version. Also `voice` and `timing` |
+| `node tools/check.mjs <slug>` | HyperFrames check plus the Arabic and brand rules |
+| `node tools/cost-log.mjs show` | Tokens, credits and time per video |
+| `node tools/lessons.mjs --help` | Saves what the producer liked or rejected |
 | `npm run el:check` | ElevenLabs plan and remaining credits |
 | `npm run el:voices` | Voice list for the producer to choose from |
 | `npm run theme` | Rebuilds the shared CSS from the brand file |
@@ -87,10 +93,14 @@ Giving work to an agent:
 | `node tools/captions.mjs --help` | Captions from voiceover timestamps |
 | `npx hyperframes <command>` | Check, snapshot, render |
 
-This PC has 8 GB of memory: run one render at a time.
+Never edit `state.json` by hand. After `/clear` or a crash, run `state.mjs status` first.
+
+The producer has ten commands: `/new-video`, `/approve`, `/reject`, `/status`, `/adapt`, `/render`, `/hooks`, `/save-as-preset`, `/batch`, `/doctor`. A plain "yes" or "change this" counts too: follow the same file in `.claude/commands/`.
+
+This PC has 8 GB of memory: run one render or check at a time, and nothing heavy next to it.
 
 ## Git
 Commit after every approval: `video(<slug>): <stage> approved`. Never commit `.env` or anything in `videos/*/out/`.
 
 ## Build status
-The studio itself is being built in phases. Done: 0 to 4. Next: 5 tools and slash commands, 6 hooks and permissions, 7 dashboard, 8 tests, 9 real test video. The agents already name tools that arrive in Phase 5 (`docs/open-items.md`). Remove this section after Phase 9.
+The studio itself is being built in phases. Done: 0 to 5. Next: 6 hooks and permissions, 7 dashboard, 8 tests, 9 real test video. Remove this section after Phase 9.

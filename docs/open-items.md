@@ -20,18 +20,12 @@ Work that was put off on purpose. Remove a line when it is done.
 - [ ] Arabic font. IBM Plex Sans Arabic is the plan, but its files are not in the project: Segoe UI stands in for it. Once the producer agrees to the download (npm package `@fontsource/ibm-plex-sans-arabic`, OFL licence, weights 400 and 700), put the files in `brand/fonts/`, list them in `fonts.ar.files`, and run `npm run theme`.
 - [ ] Git name and email. Commits use a placeholder set for this project only.
 
-## Phase 5
-New agent or command files may need an app restart before the app sees them.
-
-The agents already call these. Build them with exactly this interface:
-- [ ] `node tools/assemble.mjs voice <slug> <lang>` writes `audio/voice.<lang>.txt` from the storyboard.
-- [ ] `node tools/assemble.mjs timing <slug> <lang>` writes `timing.<lang>` into `storyboard.json` from the word times.
-- [ ] `node tools/assemble.mjs root <slug> <lang> <aspect>` writes `hf/index.html` for one version, with scenes, captions, voice, music and effects. It also copies the theme, fonts and assets into `hf/assets/`.
-- [ ] `node tools/check.mjs <slug>` and `node tools/cost-log.mjs add <slug> --agent <name> --credits <n> --note <text>`.
-- [ ] `tools/captions.mjs`: write `hf/compositions/<lang>/captions.html` from `components/captions-*` and the word times, with at most 5 words and 30 characters per block. Join neighbouring Latin words in Arabic lines with `&nbsp;`.
-- [ ] Test that every command named in `.claude/agents/` exists.
+## Phase 6
+- [ ] `state.mjs` commits after every approval. Until then the Director commits (`/approve`, step 5).
+- [ ] Hooks write tokens per agent with `addCost` from `tools/cost-log.mjs`.
 
 ## Phase 8
+- [ ] `npm run doctor`: then point `/doctor` at it.
 - [ ] The HyperFrames skills live in the Windows user account, not in the project. On another PC run `npx hyperframes skills update` (add to README.ar.md and `npm run doctor`).
 
 ## When needed

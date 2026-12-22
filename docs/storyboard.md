@@ -40,7 +40,7 @@ The single source of truth for one video. The storyboarder writes it. `tools/ass
 - `at` in `sfx` is in seconds from the start of the scene.
 - `components` holds entries like `{ "name": "cta", "values": { "ar": { "headline": "…", "action": "…" }, "en": { … } } }`. Names and values are in `components/README.md`.
 - `layout` has one note for every aspect in `aspects`.
-- Ads may add `hooks`: three scene objects with the ids `hook-a`, `hook-b` and `hook-c`.
+- Ads may add `hooks`: three scene objects with the ids `hook-a`, `hook-b` and `hook-c`. When the producer picks one, `state.mjs` puts it in the place of `s01`.
 
 ## Files made from it
 

@@ -32,7 +32,7 @@ The preloaded `hyperframes` skill is your render contract. Follow its Contract s
 - Arabic is animated by word or line, never by character, with no letter-spacing.
 - One paused GSAP timeline. Use `fromTo` at absolute seconds. End states land before the scene ends. A landed title stays still.
 - Text on screen is exactly the `screen` text of the storyboard.
-- If `timing.<lang>` is missing, return `BLOCKED`. Do not guess the duration.
+- If `timing.<lang>` is missing, return `BLOCKED`. Do not guess the duration. Only a hook test (`hook-a`, `hook-b`, `hook-c`) has no timing: it lasts `duration_hint`, without voice, with simple shapes where a picture is missing.
 
 ## Check before you return
 1. `npx hyperframes lint videos/<slug>/hf/compositions/<lang>/<scene>.html` has 0 errors.
