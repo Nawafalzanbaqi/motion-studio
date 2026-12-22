@@ -20,10 +20,9 @@ Work that was put off on purpose. Remove a line when it is done.
 - [ ] Arabic font. IBM Plex Sans Arabic is the plan, but its files are not in the project: Segoe UI stands in for it. Once the producer agrees to the download (npm package `@fontsource/ibm-plex-sans-arabic`, OFL licence, weights 400 and 700), put the files in `brand/fonts/`, list them in `fonts.ar.files`, and run `npm run theme`.
 - [ ] Git name and email. Commits use a placeholder set for this project only.
 
-## Phase 4
-- [ ] Live tests T4.2 (dry question to each agent) and T4.3 (the reviewer tries to open scene code). The app loads new agent files only after a restart.
-
 ## Phase 5
+New agent or command files may need an app restart before the app sees them.
+
 The agents already call these. Build them with exactly this interface:
 - [ ] `node tools/assemble.mjs voice <slug> <lang>` writes `audio/voice.<lang>.txt` from the storyboard.
 - [ ] `node tools/assemble.mjs timing <slug> <lang>` writes `timing.<lang>` into `storyboard.json` from the word times.
