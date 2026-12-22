@@ -49,6 +49,13 @@ header.row { align-items: center; gap: 16px; }
 .switch button[aria-pressed='true'] { background: #1F6FEB; color: #FFFFFF; font-weight: 600; }
 
 /* Key figures */
+.accounts { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 12px 18px; font-size: 14px; }
+.account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.account i { width: 10px; height: 10px; border-radius: 50%; background: #6E7681; }
+.account.good i { background: var(--green); }
+.account.bad i { background: var(--amber); }
+#accounts .note { margin-bottom: 12px; }
+#accounts ul { margin: 6px 0; padding-inline-start: 18px; list-style: disc; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .kpi { padding: 16px 18px; min-width: 0; }
 .big { font-family: var(--mono); font-size: 30px; font-weight: 600; margin-top: 4px; }
@@ -143,6 +150,7 @@ figure.checking b { color: #79C0FF; font-weight: 400; }
 #frames .note { margin-top: 14px; }
 .note.red { background: #2A1416; border-color: #5C1E22; color: #FFB4B0; }
 .note.green { background: #0F2417; border-color: #1F5130; color: #A6E3B4; }
+.note.blue { background: #0F1F38; border-color: #1F4478; color: #A5D0FF; }
 .note.amber { background: #2D2410; border-color: #5A4513; color: #E3B341; }
 .log { display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
 .log li { display: flex; gap: 10px; align-items: flex-start; }
@@ -181,6 +189,8 @@ td.fable { color: #E3B341; }
 dialog { background: var(--card); color: var(--ink); border: 1px solid var(--off); border-radius: 14px; padding: 20px; max-width: min(92vw, 1100px); }
 dialog::backdrop { background: rgb(0 0 0 / .7); }
 #viewer-media img, #viewer-media video { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto 14px; border-radius: 8px; }
+#message { width: min(440px, 86vw); }
+#message p { margin-bottom: 14px; }
 #key-form { width: min(420px, 80vw); display: flex; flex-direction: column; gap: 10px; }
 #key-form .row { justify-content: flex-start; }
 #key-input { font: 14px var(--mono); color: var(--ink); background: var(--page); border: 1px solid var(--off); border-radius: 8px; padding: 10px 12px; }

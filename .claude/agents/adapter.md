@@ -36,9 +36,9 @@ The preloaded `hyperframes` skill is your render contract. Follow its Contract s
 - The approved aspect must not change. Look at it again after your edit.
 
 ## Check before you return
-1. `npx hyperframes lint <file>` has 0 errors for every file you wrote.
+1. `node tools/hf.mjs lint <file>` has 0 errors for every file you wrote.
 2. `node tools/assemble.mjs root <slug> <lang> <aspect>`, then `node tools/check.mjs <slug>` has no errors.
-3. Look once at `npx hyperframes snapshot videos/<slug>/hf --review --output videos/<slug>/review/build/<lang>_<aspect>`. Open only `review-beats.jpg`.
+3. Look once at `node tools/hf.mjs snapshot videos/<slug>/hf --review --output videos/<slug>/review/build/<lang>_<aspect>`. Open only `review-beats.jpg`.
 
 ## Rules
 - Work from files, not from the chat. Never open `.env`. Do not render video. Never edit `components/` or `storyboard.json`.

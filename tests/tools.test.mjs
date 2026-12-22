@@ -13,13 +13,16 @@ import { judge, runCheck, sceneProblems } from '../tools/check.mjs';
 import { addCost, averageStageSeconds, readCosts, summary } from '../tools/cost-log.mjs';
 import { runGate } from '../tools/gate.mjs';
 import { addLesson } from '../tools/lessons.mjs';
-import { commitVideo, storyboardProblems, video } from '../tools/lib/video.mjs';
+import { storyboardProblems, video } from '../tools/lib/video.mjs';
+import { ensureWorkspace, privateGit, savePrivate } from '../tools/lib/workspace.mjs';
 import { savePreset } from '../tools/preset.mjs';
 import { advance, approve, createState, createVideo, fixRound, reject, useHook } from '../tools/state.mjs';
 
 const project = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-studio-'));
-for (const folder of ['presets', 'brand', 'components', 'docs']) fs.cpSync(path.join(project, folder), path.join(root, folder), { recursive: true });
+for (const folder of ['presets', 'components']) fs.cpSync(path.join(project, folder), path.join(root, folder), { recursive: true });
+fs.rmSync(path.join(root, 'components/shared/theme.css'), { force: true });
+ensureWorkspace(root, project); // the templates, never the producer's own brand
 after(() => fs.rmSync(root, { recursive: true, force: true }));
 
 const T = '2026-01-01T00:00:00.000Z';
@@ -378,9 +381,9 @@ test('T5.1 the command line: help, JSON, exit codes, and work survives between r
 // ---- commands ----
 
 const commandDir = path.join(project, '.claude/commands');
-const COMMANDS = ['adapt', 'approve', 'batch', 'doctor', 'hooks', 'new-video', 'reject', 'render', 'save-as-preset', 'status'];
+const COMMANDS = ['adapt', 'approve', 'batch', 'doctor', 'hooks', 'new-video', 'reject', 'render', 'save-as-preset', 'status', 'update'];
 
-test('T5.2 the ten commands have a valid header', () => {
+test('T5.2 the eleven commands have a valid header', () => {
   assert.deepEqual(fs.readdirSync(commandDir).sort(), COMMANDS.map((name) => `${name}.md`));
   for (const name of COMMANDS) {
     const [, head, body] = /^---\n([\s\S]+?)\n---\n([\s\S]+)$/.exec(fs.readFileSync(path.join(commandDir, `${name}.md`), 'utf8').replaceAll('\r\n', '\n'));
@@ -400,8 +403,14 @@ test('every tool and script that agents, commands and guides name exists', () =>
     const text = fs.readFileSync(file, 'utf8');
     for (const [, tool, rest] of text.matchAll(/node (tools\/[\w-]+\.mjs)([^`\n]*)/g)) {
       assert.ok(fs.existsSync(path.join(project, tool)), `${path.basename(file)}: ${tool}`);
-      help[tool] ??= run(tool, '--help').stdout;
       const command = /^ ([a-z][\w-]*)\b/.exec(rest)?.[1];
+      if (tool === 'tools/hf.mjs') { // the options belong to HyperFrames, whose help is in docs/cli
+        const page = path.join(project, `docs/cli/hyperframes-${command}.txt`);
+        assert.ok(['doctor', 'skills', undefined].includes(command) || fs.existsSync(page), `${path.basename(file)}: hf ${command}`);
+        if (fs.existsSync(page)) for (const [option] of rest.matchAll(/(?<= )--?[a-z][\w-]*/g)) assert.ok(fs.readFileSync(page, 'utf8').includes(option), `${path.basename(file)}: hf ${command} ${option}`);
+        continue;
+      }
+      help[tool] ??= run(tool, '--help').stdout;
       if (command) assert.ok(help[tool].includes(command), `${path.basename(file)}: ${tool} ${command}`);
       for (const [option] of rest.matchAll(/--[a-z][\w-]*/g)) assert.ok(option === '--help' || help[tool].includes(option), `${path.basename(file)}: ${tool} ${option}`);
     }
@@ -409,25 +418,44 @@ test('every tool and script that agents, commands and guides name exists', () =>
   }
 });
 
-test('T6 an approval saves only its own video in git, and a git problem does not stop it', () => {
+test('T6 an approval saves its own video in the private history, never in the project, and a git problem does not stop it', () => {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-git-'));
   try {
-    assert.equal(commitVideo('demo', 'x', repo).ok, false, 'no repository');
+    assert.equal(savePrivate('demo', 'x', repo).ok, false, 'nothing to save');
     const git = (...args) => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).stdout.trim();
     git('init', '-q');
-    git('config', 'user.name', 'Test');
-    git('config', 'user.email', 'test@localhost');
-    for (const [name, text] of Object.entries({ 'videos/demo/brief.md': 'a', 'videos/other/brief.md': 'b', 'docs/lessons.md': 'c', '.env': 'KEY=1' })) {
+    fs.copyFileSync(path.join(project, '.gitignore'), path.join(repo, '.gitignore'));
+    const files = {
+      'videos/demo/brief.md': 'a', 'videos/demo/audio/vo.mp3': 'a', 'videos/demo/out/demo.mp4': 'big', 'videos/demo/review/frames/ar/1.png': 'big', 'videos/demo/hf/.env': 'KEY=1',
+      'videos/other/brief.md': 'b', 'brand/tokens.json': '{}', 'docs/lessons.md': 'c', '.env': 'KEY=1', 'tools/x.mjs': 'd',
+    };
+    for (const [name, text] of Object.entries(files)) {
       fs.mkdirSync(path.dirname(path.join(repo, name)), { recursive: true });
       fs.writeFileSync(path.join(repo, name), text);
     }
-    git('add', 'videos/other');
-    const saved = commitVideo('demo', 'video(demo): script approved', repo);
+    const saved = savePrivate('demo', 'video(demo): script approved', repo);
     assert.equal(saved.ok, true, saved.message);
-    assert.equal(git('log', '-1', '--format=%s'), 'video(demo): script approved');
-    assert.deepEqual(git('ls-tree', '-r', '--name-only', 'HEAD').split('\n'), ['docs/lessons.md', 'videos/demo/brief.md']);
-    assert.equal(commitVideo('demo', 'again', repo).ok, false, 'nothing new');
+    const own = (...args) => privateGit(repo, ...args).stdout.trim();
+    assert.equal(own('log', '-1', '--format=%s'), 'video(demo): script approved');
+    assert.deepEqual(own('ls-tree', '-r', '--name-only', 'HEAD').split('\n'), ['brand/tokens.json', 'docs/lessons.md', 'videos/demo/audio/vo.mp3', 'videos/demo/brief.md']);
+    assert.equal(savePrivate('demo', 'again', repo).ok, false, 'nothing new');
+    git('add', '-A');
+    assert.deepEqual(git('ls-files').split('\n'), ['.gitignore', 'tools/x.mjs'], 'nothing of the producer can get into the public project');
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('missing own files are made from the templates, and existing ones stay as they are', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-own-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'brand'));
+    fs.writeFileSync(path.join(dir, 'brand/voices.json'), '{"mine":true}');
+    const made = ensureWorkspace(dir, project);
+    assert.ok(made.includes('brand/tokens.json') && made.includes('components/shared/theme.css') && !made.includes('brand/voices.json'));
+    assert.equal(fs.readFileSync(path.join(dir, 'brand/voices.json'), 'utf8'), '{"mine":true}');
+    assert.deepEqual(ensureWorkspace(dir, project), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

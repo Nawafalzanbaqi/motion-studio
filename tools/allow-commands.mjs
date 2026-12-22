@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { isMain, projectRoot, readJson, runCli, writeJson } from './lib/common.mjs';
 
-export const COMMANDS = ['node tools/*', 'npx hyperframes *', 'ffmpeg *', 'ffprobe *', 'npm run *', 'git *'];
+export const COMMANDS = ['node tools/*', 'ffmpeg *', 'ffprobe *', 'npm run *', 'git *'];
 
 /** Adds the allow rules. Everything else in the settings, the deny rules included, stays as it is. */
 export function withCommands(settings) {

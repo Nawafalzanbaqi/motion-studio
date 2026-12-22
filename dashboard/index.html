@@ -26,6 +26,7 @@
     </div>
   </header>
 
+  <section id="accounts" data-label="accounts"></section>
   <section id="kpis" class="kpis" data-label="kpis"></section>
   <section id="current" class="card panel stack"></section>
   <section id="agents"></section>
@@ -39,6 +40,8 @@
   <div id="viewer-media"></div>
   <div class="row"><button type="button" class="plain" data-do="close" data-t="close"></button><a id="viewer-link" target="_blank" rel="noreferrer" data-t="open_browser"></a></div>
 </dialog>
+
+<dialog id="message"><p id="message-text" role="status"></p><p><code dir="ltr" id="message-command"></code></p><div class="row"><button type="button" class="plain" data-do="close" data-t="close"></button></div></dialog>
 
 <dialog id="key-dialog" aria-labelledby="key-title">
   <form id="key-form" autocomplete="off">

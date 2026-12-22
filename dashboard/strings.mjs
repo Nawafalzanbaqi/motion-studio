@@ -5,9 +5,14 @@
 const many = (n, one, two, few, more) => (n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${more}`);
 
 const ar = {
-  dir: 'rtl',
+  dir: 'rtl', code: 'ar',
   sub: 'لوحة متابعة الإنتاج', language: 'اللغة', kpis: 'المؤشرات',
   live: 'مباشر · تحديث كل ثانية', lost: 'انقطع الاتصال بالخادم', connecting: 'جارٍ الاتصال', demo: 'بيانات تجريبية',
+
+  accounts: 'الحسابات والتحديثات', claude: { ready: 'متصل', app: 'متصل من داخل التطبيق', signed_out: 'غير متصل', missing: 'Claude Code غير مثبت', unknown: 'جارٍ الفحص' },
+  claude_sign_in: 'سجّل الدخول', claude_get: 'طريقة التثبيت', claude_opened: 'فُتحت نافذة تسجيل الدخول. أكمل الدخول في المتصفح، وستتحدث الحالة هنا وحدها.', claude_by_hand: 'لم نستطع فتح النافذة. اكتب هذا الأمر في الطرفية داخل مجلد المشروع:',
+  account_key: { ok: 'متصل', hidden: 'متصل' },
+  update_out: (latest, current) => `يوجد تحديث للاستوديو: ${latest}، ولديك ${current}`, update_how: 'للتحديث اكتب في Claude Code:',
 
   k_active: 'فيديوهات قيد العمل', k_active_sub: (open) => `من أصل ${open} في القائمة`, k_active_none: 'لا يوجد فيديو الآن',
   k_eta: 'الوقت المتبقي (تقديري)', k_eta_sub: { history: 'للفيديو الحالي، من متوسط الفيديوهات السابقة', preset: 'تقدير أولي، بلا فيديوهات سابقة كافية' }, k_eta_none: 'لا يوجد عمل جارٍ',
@@ -62,9 +67,14 @@ const ar = {
 };
 
 const en = {
-  dir: 'ltr',
+  dir: 'ltr', code: 'en',
   sub: 'Production monitor', language: 'Language', kpis: 'Key figures',
   live: 'Live · updates every second', lost: 'Lost the connection to the server', connecting: 'Connecting', demo: 'Demo data',
+
+  accounts: 'Accounts and updates', claude: { ready: 'Connected', app: 'Connected through the app', signed_out: 'Not connected', missing: 'Claude Code is not installed', unknown: 'Checking' },
+  claude_sign_in: 'Sign in', claude_get: 'How to install it', claude_opened: 'A sign-in window is open. Finish in the browser, the status here changes by itself.', claude_by_hand: 'The window could not be opened. Type this in a terminal in the project folder:',
+  account_key: { ok: 'Connected', hidden: 'Connected' },
+  update_out: (latest, current) => `An update of the studio is out: ${latest}, you have ${current}`, update_how: 'To install it, type in Claude Code:',
 
   k_active: 'Videos in progress', k_active_sub: (open) => `of ${open} in the queue`, k_active_none: 'No video right now',
   k_eta: 'Time left (estimate)', k_eta_sub: { history: 'for the current video, from past averages', preset: 'a first guess, too few past videos' }, k_eta_none: 'Nothing is running',

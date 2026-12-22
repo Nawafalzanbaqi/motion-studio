@@ -41,7 +41,7 @@ const videoState = (slug, extra = {}) => write(`videos/${slug}/state.json`, {
 const state = (options) => buildState(root, { now: NOW, home: project, ...options });
 
 async function start(options) {
-  const server = createDashboard({ root, check: async () => 'missing', ...options });
+  const server = createDashboard({ root, check: async () => 'missing', claude: { status: async () => 'ready', open: () => true }, updates: async () => null, ...options });
   servers.push(server);
   await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
   const { port } = server.address();
@@ -320,4 +320,33 @@ test('the key: saved once, never sent back, only from this page', async () => {
   assert.deepEqual((await post(`${SECRET}2`)).json(), { status: 'ok' });
   assert.equal((await post(SECRET)).status, 409, 'a working key is not replaced from the page');
   assert.ok(!(await get('/api/state')).text.includes(SECRET));
+});
+
+// ---------- Claude and updates ----------
+
+test('Claude: the board shows the status and only opens the sign-in window', async () => {
+  let status = 'signed_out';
+  let opened = 0;
+  const get = await start({ claude: { status: async () => status, open: () => { opened += 1; return true; } } });
+  const post = (headers) => get('/api/claude', { method: 'POST', headers: { origin: 'own', 'content-type': 'application/json', ...headers }, body: '{}' });
+  await get('/api/state');
+  assert.equal((await get('/api/state')).json().claude, 'signed_out');
+  assert.match(render({ ...state({ claude: 'signed_out' }) }, 'en').accounts, /data-do="claude"/);
+  assert.deepEqual([(await post({ origin: 'https://evil.example' })).status, (await post({ 'content-type': 'text/plain' })).status, (await get('/api/claude')).status, opened], [403, 403, 405, 0]);
+  assert.deepEqual((await post()).json(), { opened: true });
+  assert.equal((await post()).status, 409, 'a second click does not open a second window');
+  assert.equal(opened, 1);
+  status = 'ready';
+  const other = await start({ claude: { status: async () => 'ready', open: () => assert.fail('nothing to open') } });
+  await other('/api/state');
+  assert.equal((await other('/api/claude', { method: 'POST', headers: { origin: 'own', 'content-type': 'application/json' }, body: '{}' })).status, 409);
+  assert.doesNotMatch(render(state({ claude: 'ready' }), 'en').accounts, /data-do="claude"/);
+});
+
+test('an update is announced in the language of the board, and its text is never code', () => {
+  const update = { current: '0.2.0', latest: '0.3.0', news: { ar: ['ميزة <b>جديدة</b>'], en: ['A new feature'] } };
+  const [ar, en, none] = [render(state({ update }), 'ar').accounts, render(state({ update }), 'en').accounts, render(state(), 'ar').accounts];
+  assert.ok(ar.includes('يوجد تحديث') && ar.includes('ميزة &lt;b&gt;') && ar.includes('/update') && !ar.includes('A new feature'));
+  assert.ok(en.includes('0.3.0') && en.includes('A new feature'));
+  assert.ok(!none.includes('/update'));
 });

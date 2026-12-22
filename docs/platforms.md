@@ -21,7 +21,7 @@ A scene is built once. The two sizes differ through the CSS variables in `compon
 - The right side is narrower below 840 px because the TikTok buttons are wider there. Centred text in that part is at most 480 px wide.
 - The CSS variables already hold these limits: `--ms-safe-*` and `--ms-stack-bottom` for centred blocks, `--ms-low-*` for the lower half, `--ms-caption-*` for captions.
 - Outside the safe area only background and decoration are allowed.
-- For one platform only: `npx hyperframes check --safe-zone tiktok`, `reels` or `shorts`.
+- For one platform only: `node tools/hf.mjs check --safe-zone tiktok`, `reels` or `shorts`.
 - 16:9 captions may sit lower than other text, 100 px from the bottom.
 
 ## Durations

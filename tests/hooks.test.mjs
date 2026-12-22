@@ -165,7 +165,7 @@ test('reading a log: broken lines and invented models are skipped', () => {
 });
 
 test('T6.3 a broken scene comes back with a clear message, everything else passes', () => {
-  write('brand/tokens.json', fs.readFileSync(path.join(project, 'brand/tokens.json'), 'utf8'));
+  write('brand/tokens.json', fs.readFileSync(path.join(project, 'templates/brand/tokens.json'), 'utf8'));
   const good = write('videos/demo/hf/compositions/ar/s01.html', '<template><div id="root" dir="rtl"><p>مرحبا</p></div></template>');
   const bad = write('videos/demo/hf/compositions/ar/s02.html', '<template><div id="root" dir="rtl"><p id="t">مرحبا</p></div><script>new SplitText("#t", { type: "chars" })</script></template>');
   const call = (file_path, lint = () => []) => lintScene({ tool_input: { file_path }, cwd: root }, { root, lint });
@@ -186,7 +186,7 @@ test('the settings connect every hook, protect the key, and keep the rest', () =
   for (const hook of all) {
     assert.equal(hook.command, 'node');
     assert.ok(fs.existsSync(hook.args[0].replace('${CLAUDE_PROJECT_DIR}', project)), hook.args[0]);
-    const mustWait = hook.event === 'PreCompact' || hook.event === 'PostToolUse' || hook.matcher === 'compact';
+    const mustWait = hook.event === 'PreCompact' || hook.event === 'PostToolUse' || hook.matcher === 'compact' || /update-notice/.test(hook.args[0]);
     assert.equal(Boolean(hook.async), !mustWait, `${hook.event} ${hook.matcher ?? ''}`);
   }
   assert.deepEqual([...new Set(all.map((hook) => hook.event))].sort(), ['PostToolUse', 'PreCompact', 'SessionStart', 'Stop', 'SubagentStart', 'SubagentStop', 'UserPromptSubmit']);

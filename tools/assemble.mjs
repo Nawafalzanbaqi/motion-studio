@@ -2,10 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fillCaptions, toSrt, toCues, toWords, validateSrt } from './captions.mjs';
+import { libraryVersions } from './lib/libraries.mjs';
 import { StudioError, isMain, readJson, readText, runCli, writeFile, writeJson } from './lib/common.mjs';
 import { LANGUAGES, SIZES, cli, escapeHtml, hasVoice, oneOf, readingSeconds, storyboardProblems, toFrame, video, wantsCaptions } from './lib/video.mjs';
 
-const GSAP = 'https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js'; // the version "hyperframes init" writes
 const LEAD = 0.15; // a scene appears slightly before its first word
 const TAIL = 0.8; // silence after the last word
 const LAST_HOLD = 2; // the last line stays readable at least this long
@@ -108,7 +108,7 @@ export function rootHtml(sb, { lang, aspect, title, captions, sounds = {}, music
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=${width}, height=${height}" />
     <title>${escapeHtml(title)}</title>
-    <script src="${GSAP}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@${libraryVersions().gsap.version}/dist/gsap.min.js"></script>
     <link rel="stylesheet" href="assets/theme.css" />
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }

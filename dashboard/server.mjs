@@ -1,6 +1,6 @@
 // The live dashboard. It watches the studio's files and shows them on http://localhost:4317. It uses no Claude tokens.
-// Read-only, with one exception the producer asked for: saving a missing ElevenLabs key. The key is never shown or sent back.
-import { execFile } from 'node:child_process';
+// Read-only, with two exceptions the producer asked for: saving a missing ElevenLabs key, which is never shown or sent back,
+// and opening Claude's own sign-in window.
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -8,7 +8,9 @@ import path from 'node:path';
 import { pipeline } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { claudeStatus, elevenlabsProblem, openClaudeSignIn } from '../tools/connect.mjs';
 import { StudioError, isMain, projectRoot, readJson, runCli } from '../tools/lib/common.mjs';
+import { checkForUpdate } from '../tools/update.mjs';
 import { saveKey } from '../tools/set-key.mjs';
 import { DEMO_CREDITS, DEMO_NOW, writeDemo } from './demo.mjs';
 import { buildState } from './state.mjs';
@@ -16,6 +18,9 @@ import { buildState } from './state.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const PORT = 4317;
 const CREDITS_EVERY_MS = 5 * 60_000;
+const CLAUDE_EVERY_MS = 5 * 60_000;
+const SIGN_IN_MS = 5 * 60_000; // after the button, the board looks more often for this long
+const UPDATE_EVERY_MS = 30 * 60_000; // checkForUpdate itself asks GitHub only every 12 hours
 
 // Only what is listed here can leave this PC's disk.
 const PAGE = { '/': 'index.html', '/app.mjs': 'app.mjs', '/view.mjs': 'view.mjs', '/strings.mjs': 'strings.mjs', '/style.css': 'style.css' };
@@ -41,20 +46,6 @@ export function fileFor(pathname, root) {
   } catch {
     return null;
   }
-}
-
-/** Asks ElevenLabs through the audio tool, which loads the key itself. Resolves to null, or to the reason there is no answer. */
-function runCheck(root) {
-  return new Promise((resolve) => {
-    const tool = path.join(here, '..', 'tools', 'elevenlabs.mjs');
-    execFile(process.execPath, [tool, 'check', '--json'], { env: { ...process.env, MOTION_STUDIO_ROOT: root }, timeout: 60_000, windowsHide: true }, (error, stdout, stderr) => {
-      if (!error) return resolve(null);
-      if (/No ElevenLabs key|\.env\.txt/.test(stderr)) return resolve('missing');
-      if (/401: ElevenLabs rejected|unexpected character/.test(stderr)) return resolve('refused');
-      if (/401: the key works/.test(stderr)) return resolve('hidden');
-      resolve('offline');
-    });
-  });
 }
 
 /** Remaining credits, asked for at most every 5 minutes and only while someone looks at the board. */
@@ -83,6 +74,21 @@ function creditsReader(root, check) {
     return { status, plan: known?.plan ?? null, remaining: known?.remaining ?? null, limit: known?.limit ?? null, resets_at: known?.resets_at ?? null, checked_at: known?.checked_at ?? null };
   };
   return { current, refresh };
+}
+
+/** The last answer of a slow question. It is asked again in the background, so the board never waits for it. */
+function background(ask, every, first) {
+  let value = first;
+  let asked = 0;
+  let busy = false;
+  return () => {
+    if (!busy && Date.now() - asked >= every()) {
+      busy = true;
+      asked = Date.now();
+      Promise.resolve().then(ask).then((answer) => { value = answer; }, () => {}).finally(() => { busy = false; });
+    }
+    return value;
+  };
 }
 
 function send(res, status, body, type = 'application/json') {
@@ -118,8 +124,11 @@ async function readBody(req, limit = 2048) {
   return JSON.parse(text);
 }
 
-export function createDashboard({ root = projectRoot(), demo = false, check = runCheck } = {}) {
+export function createDashboard({ root = projectRoot(), demo = false, check = elevenlabsProblem, claude = { status: claudeStatus, open: openClaudeSignIn }, updates = checkForUpdate } = {}) {
   const credits = creditsReader(root, check);
+  let signInOpened = 0;
+  const claudeNow = background(() => claude.status(root), () => (Date.now() - signInOpened < SIGN_IN_MS ? 5000 : CLAUDE_EVERY_MS), 'unknown');
+  const updateNow = background(() => updates({ root }), () => UPDATE_EVERY_MS, null);
   const started = Date.now();
   let demoRoot = null;
   const demoState = () => {
@@ -129,7 +138,7 @@ export function createDashboard({ root = projectRoot(), demo = false, check = ru
       writeDemo(demoRoot);
     }
     // The clock of the demo runs for ten minutes, then starts again.
-    return { demo: true, ...buildState(demoRoot, { now: DEMO_NOW + ((Date.now() - started) % 600_000), home: root, credits: DEMO_CREDITS }) };
+    return { demo: true, ...buildState(demoRoot, { now: DEMO_NOW + ((Date.now() - started) % 600_000), home: root, credits: DEMO_CREDITS, claude: 'ready' }) };
   };
 
   async function handle(req, res) {
@@ -140,10 +149,17 @@ export function createDashboard({ root = projectRoot(), demo = false, check = ru
     if (!url) return send(res, 404, { error: 'not found' });
     const isDemo = demo || url.searchParams.has('demo');
 
-    if (url.pathname === '/api/key') {
+    if (['/api/key', '/api/claude'].includes(url.pathname)) {
       if (req.method !== 'POST') return send(res, 405, { error: 'not allowed' });
       const isOwnPage = req.headers.origin === `http://${req.headers.host}` && /^application\/json\b/.test(req.headers['content-type'] ?? '');
       if (!isOwnPage || isDemo) return send(res, 403, { error: 'not allowed' });
+    }
+    if (url.pathname === '/api/claude') {
+      if (!['signed_out', 'app'].includes(claudeNow()) || Date.now() - signInOpened < 10_000) return send(res, 409, { error: 'nothing to do' });
+      signInOpened = Date.now();
+      return send(res, 200, { opened: claude.open(root) });
+    }
+    if (url.pathname === '/api/key') {
       if (!['missing', 'refused'].includes(credits.current().status)) return send(res, 409, { error: 'a key is already saved' });
       try {
         saveKey((await readBody(req)).key, root);
@@ -155,7 +171,7 @@ export function createDashboard({ root = projectRoot(), demo = false, check = ru
     }
 
     if (!['GET', 'HEAD'].includes(req.method)) return send(res, 405, { error: 'not allowed' });
-    if (url.pathname === '/api/state') return send(res, 200, isDemo ? demoState() : { demo: false, ...buildState(root, { credits: credits.current() }) });
+    if (url.pathname === '/api/state') return send(res, 200, isDemo ? demoState() : { demo: false, ...buildState(root, { credits: credits.current(), claude: claudeNow(), update: updateNow() }) });
     const file = fileFor(url.pathname, root);
     return file ? sendFile(req, res, file) : send(res, 404, { error: 'not found' });
   }

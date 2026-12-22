@@ -1,9 +1,11 @@
 // Everything the tools share about one video: its files, stages, storyboard rules and outside programs.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { StudioError, projectRoot, readJson } from './common.mjs';
+import { libraryVersions } from './libraries.mjs';
 
 export const STAGES = ['brief', 'script', 'storyboard', 'audio', 'scenes', 'check', 'qa', 'render', 'adapt', 'deliver'];
 export const LANGUAGES = ['ar', 'en'];
@@ -117,40 +119,27 @@ function run(command, args, options = {}) {
   return result;
 }
 
-/** The copy npx already downloaded. Starting it directly takes 2 s, through npx 5 to 13 s. */
-function installedHyperframes() {
-  const cache = path.join(process.env.npm_config_cache ?? path.join(process.env.LOCALAPPDATA ?? '', 'npm-cache'), '_npx');
+/** The copy of this version that npx already downloaded. Starting it directly takes 2 s, through npx 5 to 13 s. */
+function installedHyperframes(version) {
+  const npm = process.env.npm_config_cache ?? (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'npm-cache') : path.join(os.homedir(), '.npm'));
+  const cache = path.join(npm, '_npx');
   if (!fs.existsSync(cache)) return null;
-  const copies = fs.readdirSync(cache).flatMap((name) => {
+  for (const name of fs.readdirSync(cache)) {
     const dir = path.join(cache, name, 'node_modules', 'hyperframes');
     const file = path.join(dir, 'bin', 'hyperframes.mjs');
-    return fs.existsSync(file) ? [{ file, version: readJson(path.join(dir, 'package.json')).version }] : [];
-  });
-  return copies.sort((x, y) => y.version.localeCompare(x.version, 'en', { numeric: true }))[0]?.file ?? null;
+    if (fs.existsSync(file) && readJson(path.join(dir, 'package.json')).version === version) return file;
+  }
+  return null;
 }
 
-/** Runs the HyperFrames CLI. npx is a .cmd file on Windows, so it needs the shell and quoted values. */
-export function hyperframes(args, timeout = 5 * 60 * 1000) {
-  const options = { timeout, env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', NO_COLOR: '1' } };
-  const file = installedHyperframes();
+/** Runs the HyperFrames version named in libraries.json. npx is a .cmd file on Windows, so it needs the shell and quoted values. */
+export function hyperframes(args, timeout = 5 * 60 * 1000, extra = {}) {
+  const { version } = libraryVersions().hyperframes;
+  const options = { ...extra, timeout: extra.stdio ? undefined : timeout, env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', NO_COLOR: '1' } };
+  const file = installedHyperframes(version);
   if (file) return run(process.execPath, [file, ...args], options);
   const quoted = args.map((arg) => (/^[\w.,:=/\\-]+$/.test(arg) ? arg : `"${arg.replaceAll('"', '')}"`)).join(' ');
-  return run(`npx hyperframes ${quoted}`, undefined, { ...options, shell: true });
-}
-
-/** Saves only this video and the lessons in git. Never throws: an approval counts even when git has a problem. */
-export function commitVideo(slug, message, root = projectRoot()) {
-  const git = (...args) => run('git', ['-C', root, ...args]);
-  const paths = [`videos/${checkSlug(slug)}`, 'docs/lessons.md'].filter((item) => fs.existsSync(path.join(root, item)));
-  try {
-    for (const args of [['add', '--', ...paths], ['commit', '-q', '-m', message, '--', ...paths]]) {
-      const { status, stdout, stderr } = git(...args);
-      if (status !== 0) return { ok: false, message: (stderr || stdout).trim().split('\n').at(-1) };
-    }
-    return { ok: true, message, commit: git('rev-parse', '--short', 'HEAD').stdout.trim() };
-  } catch (error) {
-    return { ok: false, message: error.message };
-  }
+  return run(`npx --yes hyperframes@${version} ${quoted}`, undefined, { ...options, shell: true });
 }
 
 export function hyperframesJson(args, timeout) {

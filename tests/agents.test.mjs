@@ -52,8 +52,8 @@ test('T4.3 the reviewer cannot read scene code, by any tool', () => {
   const bash = (command) => verdict({ tool_name: 'Bash', tool_input: { command } }, root);
   for (const file of ['videos/x/hf/compositions/ar/s01.html', 'C:\\p\\videos\\x\\hf\\index.HTML', 'videos/x/hf/index.html::$DATA', 'videos/x/hf/assets/theme.css', 'tools/theme.mjs', '.env', '.env.json', '']) assert.ok(read(file), file);
   for (const file of ['videos/x/storyboard.json', 'videos/x/review/frames/ar_9x16/review-beats.jpg', 'docs/rules-ar.md']) assert.equal(read(file), null, file);
-  for (const command of ['cat videos/x/hf/index.html', 'npx hyperframes snapshot videos/x/hf && cat a.html', 'npx hyperframes snapshot $(cat a.html)', 'npx hyperframes snapshot x\ncat a.html', 'npx hyperframes render videos/x/hf', 'node -e 1', 'npx hyperframes snapshot x --describe']) assert.ok(bash(command), command);
-  for (const command of ['npx hyperframes snapshot videos/x/hf --review --output videos/x/review/frames/ar_9x16', 'node tools/check.mjs x']) assert.equal(bash(command), null, command);
+  for (const command of ['cat videos/x/hf/index.html', 'node tools/hf.mjs snapshot videos/x/hf && cat a.html', 'node tools/hf.mjs snapshot $(cat a.html)', 'node tools/hf.mjs snapshot x\ncat a.html', 'node tools/hf.mjs render videos/x/hf', 'node -e 1', 'node tools/hf.mjs snapshot x --describe']) assert.ok(bash(command), command);
+  for (const command of ['node tools/hf.mjs snapshot videos/x/hf --review --output videos/x/review/frames/ar_9x16', 'node tools/check.mjs x']) assert.equal(bash(command), null, command);
   for (const tool of ['Grep', 'Edit', 'PowerShell', undefined]) assert.ok(verdict({ tool_name: tool }, root), tool);
 });
 

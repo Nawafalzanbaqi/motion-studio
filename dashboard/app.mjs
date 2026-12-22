@@ -90,6 +90,20 @@ async function saveKey() {
   else $('key-result').textContent = t.key_result[result] ?? t.key_result.failed;
 }
 
+/** Claude's sign-in happens in its own window. The board only opens it, and shows the new status by itself. */
+async function signInClaude() {
+  const t = STRINGS[lang];
+  let opened = false;
+  try {
+    const response = await fetch('/api/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    opened = response.ok ? (await response.json()).opened : response.status === 409;
+  } catch { /* the server is gone */ }
+  $('message-text').textContent = opened ? t.claude_opened : t.claude_by_hand;
+  $('message-command').textContent = 'npm run connect -- claude';
+  $('message-command').parentElement.hidden = opened;
+  $('message').showModal();
+}
+
 document.addEventListener('click', ({ target }) => {
   const button = target.closest('button');
   if (button?.dataset.lang) {
@@ -98,6 +112,7 @@ document.addEventListener('click', ({ target }) => {
     draw();
   }
   if (button?.dataset.do === 'key') openKey();
+  if (button?.dataset.do === 'claude') signInClaude();
   if (['video', 'picture'].includes(button?.dataset.do)) openViewer(button.dataset.do, button.dataset.url);
   if (button?.dataset.do === 'close' || target.matches('dialog')) target.closest('dialog').close();
 });

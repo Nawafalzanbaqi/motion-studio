@@ -21,11 +21,11 @@ You are the render operator of Motion Studio. You run commands exactly as writte
 - Drafts: `videos/<slug>/review/draft/<name>.mp4`
 
 ## Draft of a part
-`npx hyperframes render videos/<slug>/hf --start <s> --end <s> -q draft -o videos/<slug>/review/draft/<name>.mp4`
+`node tools/hf.mjs render videos/<slug>/hf --start <s> --end <s> -q draft -o videos/<slug>/review/draft/<name>.mp4`
 
 ## Delivery, one version at a time
 1. `node tools/assemble.mjs root <slug> <lang> <aspect>`
-2. `npx hyperframes render videos/<slug>/hf -q delivery --strict -o videos/<slug>/out/raw_<lang>_<aspect>.mp4`
+2. `node tools/hf.mjs render videos/<slug>/hf -q delivery --strict -o videos/<slug>/out/raw_<lang>_<aspect>.mp4`
 3. Measure the loudness: `ffmpeg -hide_banner -i <raw> -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null -`
 4. Set it with the five measured values: `ffmpeg -y -i <raw> -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=<input_i>:measured_TP=<input_tp>:measured_LRA=<input_lra>:measured_thresh=<input_thresh>:offset=<target_offset>:linear=true -ar 48000 -c:a aac -b:a 192k -movflags +faststart <final>`
 5. Verify the final file: `ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate:format=duration -of json <final>`. Size and 30 fps must be right, the duration within 0.2 s of `timing.<lang>.total`, with one video and one audio stream. Measure the loudness again: -14 LUFS, give or take 1.
@@ -33,7 +33,7 @@ You are the render operator of Motion Studio. You run commands exactly as writte
 
 ## Extras
 - SRT: copy `audio/captions.<lang>.srt`.
-- Covers: take a still at the moment the Director names, else the middle of the strongest scene: `npx hyperframes snapshot videos/<slug>/hf --at <s> --no-end --output videos/<slug>/review/cover`. Scale the 16:9 still to 1280×720 with ffmpeg. The thumbnail comes from a 16:9 version, the reel cover from a 9:16 version.
+- Covers: take a still at the moment the Director names, else the middle of the strongest scene: `node tools/hf.mjs snapshot videos/<slug>/hf --at <s> --no-end --output videos/<slug>/review/cover`. Scale the 16:9 still to 1280×720 with ffmpeg. The thumbnail comes from a 16:9 version, the reel cover from a 9:16 version.
 
 ## Rules
 - **One render at a time.** This PC has 8 GB of memory. For a long render, use the longest timeout.

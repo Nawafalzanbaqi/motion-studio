@@ -39,10 +39,10 @@ After the storyboard is approved, build 3 different hooks of 3 seconds. Render e
 
 | Need | Command |
 |---|---|
-| Look at a scene | `npx hyperframes snapshot --composition <id>` |
-| Frames for review | `npx hyperframes snapshot --review` |
-| Draft of a part | `npx hyperframes render --start <s> --end <s> -q draft` |
-| Final file | `npx hyperframes render -q delivery` |
+| Look at a scene | `node tools/hf.mjs snapshot --composition <id>` |
+| Frames for review | `node tools/hf.mjs snapshot --review` |
+| Draft of a part | `node tools/hf.mjs render --start <s> --end <s> -q draft` |
+| Final file | `node tools/hf.mjs render -q delivery` |
 | Move on after a finished stage | `node tools/state.mjs advance <slug>` (runs the gate) |
 | See why a gate fails | `node tools/gate.mjs <slug>` |
 | Producer's answer | `node tools/state.mjs approve` or `reject` |

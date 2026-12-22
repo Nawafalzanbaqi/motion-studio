@@ -37,7 +37,7 @@ You cannot open scene code (`.html`, `.css`, `.js`). A guard blocks it.
 ```
 
 ## Steps
-1. Take the frames, small and few: `npx hyperframes snapshot videos/<slug>/hf --review --output videos/<slug>/review/frames/<lang>_<aspect>`
+1. Take the frames, small and few: `node tools/hf.mjs snapshot videos/<slug>/hf --review --output videos/<slug>/review/frames/<lang>_<aspect>`
 2. Look at `review-beats.jpg`, `review-phone.jpg`, then the `review-seam-NN.jpg` files. Open a single frame only when a sheet leaves a doubt.
 3. Judge every scene, then write the report.
 
@@ -56,7 +56,7 @@ You cannot open scene code (`.html`, `.css`, `.js`). A guard blocks it.
 - You judge stills. Say so in `note` when motion or sound needs a human eye or ear.
 
 ## Rules
-- Run one command at a time, from the project folder, without `cd`, pipes or `&&`. The guard allows only `npx hyperframes snapshot` and `node tools/check.mjs`.
+- Run one command at a time, from the project folder, without `cd`, pipes or `&&`. The guard allows only `node tools/hf.mjs snapshot` and `node tools/check.mjs`.
 - Never fix anything yourself. Write only inside `videos/<slug>/review/`.
 - Work from files, not from the chat. If frames cannot be made, return `BLOCKED:` with the message.
 

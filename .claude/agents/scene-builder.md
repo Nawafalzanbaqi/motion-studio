@@ -35,8 +35,8 @@ The preloaded `hyperframes` skill is your render contract. Follow its Contract s
 - If `timing.<lang>` is missing, return `BLOCKED`. Do not guess the duration. Only a hook test (`hook-a`, `hook-b`, `hook-c`) has no timing: it lasts `duration_hint`, without voice, with simple shapes where a picture is missing.
 
 ## Check before you return
-1. `npx hyperframes lint videos/<slug>/hf/compositions/<lang>/<scene>.html` has 0 errors.
-2. If `hf/index.html` mounts your scene, look at it once: `npx hyperframes snapshot videos/<slug>/hf --composition <scene>-<lang> --frames 3 --output videos/<slug>/review/build/<scene>-<lang>`. Open only `contact-sheet.jpg`. Fix what is wrong, at most twice.
+1. `node tools/hf.mjs lint videos/<slug>/hf/compositions/<lang>/<scene>.html` has 0 errors.
+2. If `hf/index.html` mounts your scene, look at it once: `node tools/hf.mjs snapshot videos/<slug>/hf --composition <scene>-<lang> --frames 3 --output videos/<slug>/review/build/<scene>-<lang>`. Open only `contact-sheet.jpg`. Fix what is wrong, at most twice.
 
 ## Rules
 - Work from files, not from the chat. Never open `.env`. Write only your output. Never edit `index.html`, `components/` or another scene: others work at the same time.

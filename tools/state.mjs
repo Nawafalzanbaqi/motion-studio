@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BRIEF_SECTIONS, failures, runGate } from './gate.mjs';
 import { StudioError, isMain, projectRoot, readJson, runCli, writeFile, writeJson } from './lib/common.mjs';
-import { HOOKS, LANGUAGES, SIZES, STAGES, allVideos, cli, commitVideo, listOf, oneOf, video } from './lib/video.mjs';
+import { HOOKS, LANGUAGES, SIZES, STAGES, allVideos, cli, listOf, oneOf, video } from './lib/video.mjs';
+import { savePrivate } from './lib/workspace.mjs';
 import { addLesson } from './lessons.mjs';
 
 export const MAX_ROUNDS = 2;
@@ -180,7 +181,7 @@ const HELP = `Usage: node tools/state.mjs <command> [--json]
   init <slug> --preset <type> [--title] [--duration <s>] [--languages ar,en] [--aspects 9x16,16x9] [--lane full|fast]
   status [slug]                       All videos, newest first
   advance <slug>                      Runs the gate of the current stage and moves on
-  approve <slug> <stage> [--note]     The producer said yes: script or storyboard. Also saves the video in git
+  approve <slug> <stage> [--note]     The producer said yes: script or storyboard. Also saves the video in your private history
   approve <slug> hook --pick hook-a   The producer picked a hook (ads)
   reject <slug> <stage> --note <text> Back to that stage. The note also goes to docs/lessons.md
   fix-round <slug>                    The visual review failed: back to the scenes, at most ${MAX_ROUNDS} times
@@ -193,7 +194,7 @@ export async function main(argv) {
   const { values, positionals: [command, slug, stage], print } = args;
   oneOf(command, ['init', 'status', 'advance', 'approve', 'reject', 'fix-round'], 'command');
   const show = (state, saved) => print({ ...state, next: nextStep(state), ...(saved && { saved }) },
-    describe(state) + (saved ? `\n  git: ${saved.ok ? `saved as "${saved.message}" (${saved.commit})` : `NOT saved: ${saved.message}`}` : ''));
+    describe(state) + (saved ? `\n  private history: ${saved.ok ? `saved as "${saved.message}" (${saved.commit})` : `NOT saved: ${saved.message}`}` : ''));
 
   if (command === 'init') return show(createVideo({ ...values, slug }));
   if (command === 'status' && !slug) {
@@ -216,7 +217,7 @@ export async function main(argv) {
   if (command === 'fix-round') fixRound(state);
   state.outputs = fs.existsSync(v.at('out')) ? fs.readdirSync(v.at('out')).filter((name) => !name.startsWith('raw_') && !name.startsWith('.')).sort() : [];
   writeJson(v.at('state.json'), state);
-  show(state, command === 'approve' ? commitVideo(slug, `video(${slug}): ${stage} approved`) : undefined);
+  show(state, command === 'approve' ? savePrivate(slug, `video(${slug}): ${stage} approved`) : undefined);
   if (state.status === 'needs_producer') process.exitCode = 1;
 }
 

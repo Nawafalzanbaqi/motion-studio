@@ -18,12 +18,19 @@ desktop.ini
 # Per-PC Claude Code choices
 .claude/settings.local.json
 
-# Large files that can be made again. Scripts, storyboards, audio and reports stay in git.
-videos/*/out/
-videos/*/review/*.png
-videos/*/review/*.jpg
-videos/*/hf/renders/
-videos/*/review/frames/
-videos/*/review/build/
-videos/*/review/draft/
-videos/*/review/cover/
+# The producer's own work stays on this PC. Its history is in .private.git, see tools/lib/workspace.mjs
+/.private.git/
+/videos/*
+!/videos/.gitkeep
+/references/*
+!/references/.gitkeep
+/brand/
+/components/shared/theme.css
+/docs/lessons.md
+/docs/open-items.md
+/libraries.local.json
+/presets/*
+!/presets/ad.json
+!/presets/explainer.json
+!/presets/product.json
+!/presets/social.json

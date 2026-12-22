@@ -75,6 +75,7 @@ Giving work to an agent:
 | `docs/storyboard.md` | Format of `storyboard.json` and the files made from it |
 | `docs/lessons.md` | What the producer liked and rejected. Read before a new video, update after each one |
 | `docs/open-items.md` | Work that was put off |
+| `templates/` | The empty own files a new producer starts with |
 | `.studio/` | Runtime data, written by the hooks: events, agents, costs, `resume.json`. Not in git |
 
 ## Commands
@@ -90,21 +91,26 @@ Giving work to an agent:
 | `npm run dashboard` | Live board on http://localhost:4317, uses no tokens. See `docs/dashboard.md` |
 | `npm run el:check` | ElevenLabs plan and remaining credits |
 | `npm run el:voices` | Voice list for the producer to choose from |
+| `npm run setup`, `connect`, `doctor` | First run, accounts, check of this PC |
+| `npm run libs` | Libraries: list, update, other versions |
+| `npm run smoke` | 3-second test render in both sizes. After changing a library |
 | `npm run theme` | Rebuilds the shared CSS from the brand file |
 | `node tools/elevenlabs.mjs --help` | Voiceover, music and effects |
 | `node tools/captions.mjs --help` | Captions from voiceover timestamps |
-| `npx hyperframes <command>` | Check, snapshot, render |
+| `node tools/hf.mjs <command>` | Check, snapshot, render |
 
 Never edit `state.json` by hand. After `/clear` or a crash, run `state.mjs status` first. After a compacted conversation, read `.studio/resume.json` first.
 
 Hooks (`.claude/settings.json`) log every agent and check every scene file as it is written. A message from the scene check is an order: fix the scene before going on.
 
-The producer has ten commands: `/new-video`, `/approve`, `/reject`, `/status`, `/adapt`, `/render`, `/hooks`, `/save-as-preset`, `/batch`, `/doctor`. A plain "yes" or "change this" counts too: follow the same file in `.claude/commands/`.
+The producer has eleven commands: `/new-video`, `/approve`, `/reject`, `/status`, `/adapt`, `/render`, `/hooks`, `/save-as-preset`, `/batch`, `/doctor`, `/update`. A plain "yes" or "change this" counts too: follow the same file in `.claude/commands/`.
 
 This PC has 8 GB of memory: run one render or check at a time, and nothing heavy next to it.
 
 ## Git
-`state.mjs approve` commits the video by itself: `video(<slug>): <stage> approved`. Never commit `.env` or anything in `videos/*/out/`.
+- The producer's work (`videos/`, `brand/`, `references/`, `docs/lessons.md`, `docs/open-items.md`) is private. The project's git ignores it, and it is never uploaded.
+- `state.mjs approve` saves it by itself in a second history, `.private.git`: `video(<slug>): <stage> approved`. Look: `git --git-dir=.private.git log --oneline`.
+- Changes to the studio itself are public. Read `docs/publishing.md` before you commit one.
 
 ## Build status
 The studio itself is being built in phases. Done: 0 to 7. Next: 8 tests, 9 real test video. Remove this section after Phase 9.

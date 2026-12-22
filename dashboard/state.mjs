@@ -202,7 +202,7 @@ function firstPassRate(states) {
  * @param root the studio to show: the project, or the demo folder
  * @param home the project, for the presets and the models of the agents
  */
-export function buildState(root, { now = Date.now(), home = root, credits = { status: 'unknown' } } = {}) {
+export function buildState(root, { now = Date.now(), home = root, credits = { status: 'unknown' }, claude = 'unknown', update = null } = {}) {
   const states = readVideos(root);
   const agents = json(path.join(root, '.studio', 'agents.json'), { agents: [] }).agents.filter((agent) => agent.type).sort(byTime('started'));
   const events = lines(path.join(root, '.studio', 'events.jsonl'));
@@ -243,7 +243,7 @@ export function buildState(root, { now = Date.now(), home = root, credits = { st
       eta_seconds: video?.eta_seconds ?? null, eta_from: video?.eta_from ?? null,
       tokens_today: sum(today, 'tokens'), tokens_video: current ? total : null, first_pass: firstPassRate(states),
     },
-    credits, video, agents: crew,
+    credits, claude, update, video, agents: crew,
     tokens: {
       scope: current ? 'video' : 'today', total,
       rows: [...crew.map(({ type, model }) => ({ type, model })), ...Object.keys(usage).filter((type) => !crew.some((agent) => agent.type === type)).map((type) => ({ type, model: null }))]

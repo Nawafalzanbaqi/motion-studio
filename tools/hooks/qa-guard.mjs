@@ -5,7 +5,7 @@ import path from 'node:path';
 import { isMain, projectRoot } from '../lib/common.mjs';
 
 const READABLE = /\.(png|jpe?g|webp|json|md|srt|txt)$/i;
-const SAFE_COMMAND = /^(npx (--yes )?hyperframes(@[\d.]+)? snapshot|node (\.\/)?tools\/check\.mjs)( |$)/;
+const SAFE_COMMAND = /^node (\.\/)?tools\/(hf\.mjs snapshot|check\.mjs)( |$)/;
 
 /** Returns the reason to block, or null to allow. */
 export function verdict({ tool_name: tool, tool_input: input = {}, cwd } = {}, root = projectRoot()) {
@@ -23,7 +23,7 @@ export function verdict({ tool_name: tool, tool_input: input = {}, cwd } = {}, r
     const command = String(input.command ?? '').trim();
     if (/[;&|<>`$(){}\r\n]/.test(command)) return 'Run one plain command, without cd, pipes, && or redirects.';
     if (/--describe\b/.test(command)) return 'Do not send frames to an outside service.';
-    return SAFE_COMMAND.test(command) ? null : 'The reviewer may run only "npx hyperframes snapshot" and "node tools/check.mjs".';
+    return SAFE_COMMAND.test(command) ? null : 'The reviewer may run only "node tools/hf.mjs snapshot" and "node tools/check.mjs".';
   }
   return `The reviewer does not use ${tool ?? 'this tool'}.`;
 }

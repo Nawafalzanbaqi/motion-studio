@@ -42,6 +42,15 @@ function kpis({ kpis: k, credits: c }, t) {
   ].join('');
 }
 
+function accounts({ claude, credits: c, update }, t) {
+  const tone = (status) => (['ready', 'app', 'ok', 'hidden'].includes(status) ? 'good' : status === 'unknown' ? '' : 'bad');
+  const row = (name, status, text, button = '') => `<div class="account ${tone(status)}"><i></i><b dir="ltr">${name}</b><span class="mute">${text}</span>${button}</div>`;
+  const news = update ? (update.news?.[t.code] ?? []).slice(0, 4) : [];
+  return `${update ? `<div class="note blue"><b>${t.update_out(num(update.latest), num(update.current))}</b>${news.length ? `<ul>${news.map((line) => `<li>${own(line)}</li>`).join('')}</ul>` : ''}<p>${t.update_how} <code dir="ltr">/update</code></p></div>` : ''}
+<div class="card accounts">${row('Claude', claude, t.claude[claude] ?? t.claude.unknown, claude === 'signed_out' ? `<button type="button" class="link" data-do="claude">${t.claude_sign_in}</button>` : claude === 'missing' ? `<a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noreferrer">${t.claude_get}</a>` : '')}
+${row('ElevenLabs', c.status, t.account_key[c.status] ?? t.credits[c.status] ?? t.credits.unknown, ['missing', 'refused'].includes(c.status) ? `<button type="button" class="link" data-do="key">${c.status === 'refused' ? t.key_replace : t.key_add}</button>` : '')}</div>`;
+}
+
 const COMMAND = { waiting_approval: (stage) => `/approve ${stage}`, waiting_hook: () => '/approve hook hook-a' };
 
 function current({ video: v }, t) {
@@ -120,5 +129,5 @@ function queue({ queue: list }, t) {
 /** @returns {Record<string, string>} HTML by the id of the section in index.html */
 export function render(state, lang) {
   const t = STRINGS[lang];
-  return { kpis: kpis(state, t), current: current(state, t), agents: agents(state, t), frames: frames(state, t, lang), log: log(state, t), tokens: tokens(state, t), queue: queue(state, t) };
+  return { accounts: accounts(state, t), kpis: kpis(state, t), current: current(state, t), agents: agents(state, t), frames: frames(state, t, lang), log: log(state, t), tokens: tokens(state, t), queue: queue(state, t) };
 }
