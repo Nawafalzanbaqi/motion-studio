@@ -151,6 +151,8 @@ test('uploading: a commit goes online by itself, but never with a key, own work 
   const uploaded = () => run('-C', online, 'rev-parse', '-q', '--verify', 'main').stdout.trim() === run('-C', mine, 'rev-parse', 'HEAD').stdout.trim();
   const undo = () => run('-C', mine, 'reset', '-q', '--hard', 'HEAD~1');
 
+  put(mine, { '.env': 'ELEVENLABS_API_KEY=\nELEVENLABS_BASE_URL=https://api.elevenlabs.io\n' });
+  assert.match(commit({ 'env.md': 'ELEVENLABS_BASE_URL=https://api.elevenlabs.io' }), /GitHub: uploaded/, 'an empty key does not turn the next line into a secret');
   put(mine, { '.env': `ELEVENLABS_API_KEY=my-own-secret-value-42\n` });
   assert.match(commit({ 'a.md': 'hello' }), /GitHub: uploaded/);
   assert.ok(uploaded());

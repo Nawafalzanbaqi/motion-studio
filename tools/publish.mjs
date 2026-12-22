@@ -32,7 +32,7 @@ function git(project, args, options = {}) {
 function ownSecrets(project) {
   const file = path.join(project, '.env');
   if (!fs.existsSync(file)) return [];
-  return [...fs.readFileSync(file, 'utf8').matchAll(/^\s*\w*(?:KEY|TOKEN|SECRET|PASSWORD)\w*\s*=\s*["']?([^\s"']{12,})/gim)].map(([, value]) => value);
+  return [...fs.readFileSync(file, 'utf8').matchAll(/^[ \t]*\w*(?:KEY|TOKEN|SECRET|PASSWORD)\w*[ \t]*=[ \t]*["']?([^\s"']{12,})/gim)].map(([, value]) => value);
 }
 
 /** What must not become public in these commits, as plain sentences. Empty means: go ahead. */
