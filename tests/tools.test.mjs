@@ -13,7 +13,7 @@ import { judge, runCheck, sceneProblems } from '../tools/check.mjs';
 import { addCost, averageStageSeconds, readCosts, summary } from '../tools/cost-log.mjs';
 import { runGate } from '../tools/gate.mjs';
 import { addLesson } from '../tools/lessons.mjs';
-import { storyboardProblems, video } from '../tools/lib/video.mjs';
+import { commitVideo, storyboardProblems, video } from '../tools/lib/video.mjs';
 import { savePreset } from '../tools/preset.mjs';
 import { advance, approve, createState, createVideo, fixRound, reject, useHook } from '../tools/state.mjs';
 
@@ -406,5 +406,28 @@ test('every tool and script that agents, commands and guides name exists', () =>
       for (const [option] of rest.matchAll(/--[a-z][\w-]*/g)) assert.ok(option === '--help' || help[tool].includes(option), `${path.basename(file)}: ${tool} ${option}`);
     }
     for (const [, script] of text.matchAll(/npm run ([\w:-]+)/g)) assert.ok(scripts[script], `${path.basename(file)}: npm run ${script}`);
+  }
+});
+
+test('T6 an approval saves only its own video in git, and a git problem does not stop it', () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-git-'));
+  try {
+    assert.equal(commitVideo('demo', 'x', repo).ok, false, 'no repository');
+    const git = (...args) => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).stdout.trim();
+    git('init', '-q');
+    git('config', 'user.name', 'Test');
+    git('config', 'user.email', 'test@localhost');
+    for (const [name, text] of Object.entries({ 'videos/demo/brief.md': 'a', 'videos/other/brief.md': 'b', 'docs/lessons.md': 'c', '.env': 'KEY=1' })) {
+      fs.mkdirSync(path.dirname(path.join(repo, name)), { recursive: true });
+      fs.writeFileSync(path.join(repo, name), text);
+    }
+    git('add', 'videos/other');
+    const saved = commitVideo('demo', 'video(demo): script approved', repo);
+    assert.equal(saved.ok, true, saved.message);
+    assert.equal(git('log', '-1', '--format=%s'), 'video(demo): script approved');
+    assert.deepEqual(git('ls-tree', '-r', '--name-only', 'HEAD').split('\n'), ['docs/lessons.md', 'videos/demo/brief.md']);
+    assert.equal(commitVideo('demo', 'again', repo).ok, false, 'nothing new');
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
   }
 });

@@ -54,7 +54,7 @@ Exact options are in `docs/cli/` and in `--help` of each tool.
 
 ## Versions
 
-The four versions share the scenes. HyperFrames reads one `index.html`, so `node tools/assemble.mjs root <slug> <lang> <aspect>` writes it for one version at a time. Check, review and render that version, then switch.
+The four versions share the scenes. HyperFrames reads one `index.html`, and without it the lint takes a scene for a whole video, so write it before the first scene is built. For that, `node tools/assemble.mjs root <slug> <lang> <aspect>` writes it for one version at a time. Check, review and render that version, then switch.
 
 ## File names
 

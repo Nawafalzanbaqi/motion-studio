@@ -117,14 +117,44 @@ function run(command, args, options = {}) {
   return result;
 }
 
-/** Runs the HyperFrames CLI. npx is a .cmd file on Windows, so it needs the shell and quoted values. */
-export function hyperframes(args) {
-  const quoted = args.map((arg) => (/^[\w.,:=/\\-]+$/.test(arg) ? arg : `"${arg.replaceAll('"', '')}"`)).join(' ');
-  return run(`npx hyperframes ${quoted}`, undefined, { shell: true, timeout: 5 * 60 * 1000, env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', NO_COLOR: '1' } });
+/** The copy npx already downloaded. Starting it directly takes 2 s, through npx 5 to 13 s. */
+function installedHyperframes() {
+  const cache = path.join(process.env.npm_config_cache ?? path.join(process.env.LOCALAPPDATA ?? '', 'npm-cache'), '_npx');
+  if (!fs.existsSync(cache)) return null;
+  const copies = fs.readdirSync(cache).flatMap((name) => {
+    const dir = path.join(cache, name, 'node_modules', 'hyperframes');
+    const file = path.join(dir, 'bin', 'hyperframes.mjs');
+    return fs.existsSync(file) ? [{ file, version: readJson(path.join(dir, 'package.json')).version }] : [];
+  });
+  return copies.sort((x, y) => y.version.localeCompare(x.version, 'en', { numeric: true }))[0]?.file ?? null;
 }
 
-export function hyperframesJson(args) {
-  const { stdout, stderr } = hyperframes([...args, '--json']);
+/** Runs the HyperFrames CLI. npx is a .cmd file on Windows, so it needs the shell and quoted values. */
+export function hyperframes(args, timeout = 5 * 60 * 1000) {
+  const options = { timeout, env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', NO_COLOR: '1' } };
+  const file = installedHyperframes();
+  if (file) return run(process.execPath, [file, ...args], options);
+  const quoted = args.map((arg) => (/^[\w.,:=/\\-]+$/.test(arg) ? arg : `"${arg.replaceAll('"', '')}"`)).join(' ');
+  return run(`npx hyperframes ${quoted}`, undefined, { ...options, shell: true });
+}
+
+/** Saves only this video and the lessons in git. Never throws: an approval counts even when git has a problem. */
+export function commitVideo(slug, message, root = projectRoot()) {
+  const git = (...args) => run('git', ['-C', root, ...args]);
+  const paths = [`videos/${checkSlug(slug)}`, 'docs/lessons.md'].filter((item) => fs.existsSync(path.join(root, item)));
+  try {
+    for (const args of [['add', '--', ...paths], ['commit', '-q', '-m', message, '--', ...paths]]) {
+      const { status, stdout, stderr } = git(...args);
+      if (status !== 0) return { ok: false, message: (stderr || stdout).trim().split('\n').at(-1) };
+    }
+    return { ok: true, message, commit: git('rev-parse', '--short', 'HEAD').stdout.trim() };
+  } catch (error) {
+    return { ok: false, message: error.message };
+  }
+}
+
+export function hyperframesJson(args, timeout) {
+  const { stdout, stderr } = hyperframes([...args, '--json'], timeout);
   try {
     return JSON.parse(stdout.slice(stdout.indexOf('{')));
   } catch {

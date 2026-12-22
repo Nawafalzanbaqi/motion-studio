@@ -21,12 +21,19 @@ Work that was put off on purpose. Remove a line when it is done.
 - [ ] Git name and email. Commits use a placeholder set for this project only.
 
 ## Phase 6
-- [ ] `state.mjs` commits after every approval. Until then the Director commits (`/approve`, step 5).
-- [ ] Hooks write tokens per agent with `addCost` from `tools/cost-log.mjs`.
+- [ ] T6.5 live: the producer types `/compact` while `videos/compact-test` waits for its storyboard approval. Then: a `compact` event in `.studio/events.jsonl`, a correct `.studio/resume.json`, and the next message names the video and stage without being told. Delete `videos/compact-test` afterwards. It is not in git.
+- [ ] The allow list. Claude may not widen its own permissions, so the producer runs `npm run allow`.
+
+## Phase 7
+- [ ] `tokens` in the logs are input, output and new cache. Cache reads are kept apart in `cache_read`. Say so on the dashboard.
+- [ ] The `compact` event also has to appear in the activity log (second half of T6.5).
 
 ## Phase 8
 - [ ] `npm run doctor`: then point `/doctor` at it.
 - [ ] The HyperFrames skills live in the Windows user account, not in the project. On another PC run `npx hyperframes skills update` (add to README.ar.md and `npm run doctor`).
+
+## Phase 9
+- [ ] README.ar.md: mention `/autocompact` as an option for very long batch sessions. The default (400K on this model) stays.
 
 ## When needed
 - [ ] Figma import: `npx hyperframes skills update figma` (needs a FIGMA_TOKEN).

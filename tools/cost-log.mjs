@@ -1,4 +1,4 @@
-// What a video costs: tokens per agent, ElevenLabs credits, time per stage, fix rounds. One line per entry in .studio/cost-log.jsonl.
+// What a video costs: tokens per agent (written by tools/hooks/event.mjs: input, output and new cache, without cache reads), ElevenLabs credits, time per stage, fix rounds. One line per entry in .studio/cost-log.jsonl.
 import fs from 'node:fs';
 import path from 'node:path';
 import { StudioError, isMain, projectRoot, runCli } from './lib/common.mjs';
@@ -15,11 +15,11 @@ function amount(value, name) {
 }
 
 export function addCost(entry, root = projectRoot(), now = new Date().toISOString()) {
-  const { slug, agent, stage, tokens, credits, note } = entry;
-  checkSlug(slug);
+  const { slug, agent, stage, tokens, credits, note, model, cache_read } = entry;
+  if (slug !== null) checkSlug(slug); // null: work outside any video, written by the hooks
   if (!agent) throw new StudioError('--agent is missing');
   if (tokens === undefined && credits === undefined) throw new StudioError('Give --tokens or --credits');
-  const line = { at: now, slug, agent, stage, tokens: amount(tokens, 'tokens'), credits: amount(credits, 'credits'), note };
+  const line = { at: now, slug, agent, stage, tokens: amount(tokens, 'tokens'), cache_read: amount(cache_read, 'cache_read'), credits: amount(credits, 'credits'), model, note };
   fs.mkdirSync(path.dirname(logFile(root)), { recursive: true });
   fs.appendFileSync(logFile(root), JSON.stringify(line) + '\n');
   return line;

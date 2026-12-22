@@ -9,12 +9,14 @@
   },
   "scripts": {
     "theme": "node tools/theme.mjs",
+    "allow": "node tools/allow-commands.mjs",
     "el:key": "node tools/set-key.mjs",
     "el:check": "node tools/elevenlabs.mjs check",
     "el:voices": "node tools/elevenlabs.mjs voices",
     "test:structure": "node --test tests/structure.test.mjs",
     "test:agents": "node --test tests/agents.test.mjs",
     "test:tools": "node --test tests/tools.test.mjs",
+    "test:hooks": "node --test tests/hooks.test.mjs",
     "test:el": "node --test tests/elevenlabs.test.mjs"
   }
 }

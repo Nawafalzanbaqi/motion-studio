@@ -74,7 +74,7 @@ Giving work to an agent:
 | `docs/storyboard.md` | Format of `storyboard.json` and the files made from it |
 | `docs/lessons.md` | What the producer liked and rejected. Read before a new video, update after each one |
 | `docs/open-items.md` | Work that was put off |
-| `.studio/` | Runtime data. Not in git |
+| `.studio/` | Runtime data, written by the hooks: events, agents, costs, `resume.json`. Not in git |
 
 ## Commands
 
@@ -93,14 +93,16 @@ Giving work to an agent:
 | `node tools/captions.mjs --help` | Captions from voiceover timestamps |
 | `npx hyperframes <command>` | Check, snapshot, render |
 
-Never edit `state.json` by hand. After `/clear` or a crash, run `state.mjs status` first.
+Never edit `state.json` by hand. After `/clear` or a crash, run `state.mjs status` first. After a compacted conversation, read `.studio/resume.json` first.
+
+Hooks (`.claude/settings.json`) log every agent and check every scene file as it is written. A message from the scene check is an order: fix the scene before going on.
 
 The producer has ten commands: `/new-video`, `/approve`, `/reject`, `/status`, `/adapt`, `/render`, `/hooks`, `/save-as-preset`, `/batch`, `/doctor`. A plain "yes" or "change this" counts too: follow the same file in `.claude/commands/`.
 
 This PC has 8 GB of memory: run one render or check at a time, and nothing heavy next to it.
 
 ## Git
-Commit after every approval: `video(<slug>): <stage> approved`. Never commit `.env` or anything in `videos/*/out/`.
+`state.mjs approve` commits the video by itself: `video(<slug>): <stage> approved`. Never commit `.env` or anything in `videos/*/out/`.
 
 ## Build status
-The studio itself is being built in phases. Done: 0 to 5. Next: 6 hooks and permissions, 7 dashboard, 8 tests, 9 real test video. Remove this section after Phase 9.
+The studio itself is being built in phases. Done: 0 to 6. Next: 7 dashboard, 8 tests, 9 real test video. Remove this section after Phase 9.
