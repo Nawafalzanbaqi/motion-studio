@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Runtime state
+.studio/
+
+# Dependencies and caches
+node_modules/
+.hyperframes/
+
+# OS and editor
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Per-PC Claude Code choices
+.claude/settings.local.json
+
+# Large files that can be made again. Scripts, storyboards, audio and reports stay in git.
+videos/*/out/
+videos/*/review/*.png
+videos/*/review/*.jpg
+videos/*/hf/renders/

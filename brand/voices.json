@@ -1,0 +1,18 @@
+{
+  "models": {
+    "tts": "eleven_multilingual_v2",
+    "music": "music_v2_5",
+    "sfx": "eleven_text_to_sound_v3"
+  },
+  "output_format": "mp3_44100_128",
+  "ar": {
+    "voice_id": null,
+    "name": null,
+    "settings": {}
+  },
+  "en": {
+    "voice_id": null,
+    "name": null,
+    "settings": {}
+  }
+}

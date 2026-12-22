@@ -1,0 +1,22 @@
+Detect beats in the project music track (writes beats/<audio>.json) or in one audio file (hyperframes beats v0.10.61)
+
+USAGE hyperframes beats [OPTIONS] [DIR]
+
+ARGUMENTS
+
+  DIR    Project directory, or one audio or video file to analyse
+
+OPTIONS
+
+  --json    Output result as JSON (Default: false)
+
+
+Examples:
+  # Generate the beat file for the current project
+  hyperframes beats
+
+  # Generate for a specific directory
+  hyperframes beats ./my-video
+
+  # Beats of a single audio or video file
+  hyperframes beats music.mp3 --json

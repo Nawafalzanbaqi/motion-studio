@@ -1,0 +1,14 @@
+{
+  "type": "product",
+  "lane": "full",
+  "duration_seconds": { "min": 30, "max": 90, "default": 45 },
+  "hook_seconds_max": 3,
+  "hook_test": { "enabled": false },
+  "pace": { "shot_seconds": [1.8, 4], "music_bpm": 100 },
+  "captions": "always",
+  "needs": ["product_images"],
+  "structure": ["product reveal", "features, one per scene", "proof", "price or offer", "cta"],
+  "outputs": { "languages": ["ar", "en"], "aspects": ["16x9", "9x16"], "extras": ["youtube_thumbnail", "reel_cover", "srt"] },
+  "loudness_lufs": -14,
+  "asset_approval_over_credits": 1000
+}

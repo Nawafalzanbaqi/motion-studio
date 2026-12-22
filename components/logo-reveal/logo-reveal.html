@@ -1,0 +1,38 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"ar","options":[{"value":"ar","label":"Arabic"},{"value":"en","label":"English"}]},
+  {"id":"name","type":"string","label":"Name","default":"موشن ستوديو"},
+  {"id":"tagline","type":"string","label":"Tagline","default":"فيديو يتكلم لغتين"}
+]'>
+<body>
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ms-bg); color: var(--ms-ink); }
+    .logo-stack { position: absolute; top: var(--ms-safe-top); bottom: var(--ms-stack-bottom); left: var(--ms-safe-left); right: var(--ms-safe-right); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; text-align: center; font-family: var(--ms-font-en); }
+    .logo-stack[lang="ar"] { font-family: var(--ms-font-ar); }
+    .logo-mark { width: 132px; height: 132px; border-radius: var(--ms-radius); background: var(--ms-accent); }
+    .logo-name { font-size: var(--ms-title); font-weight: 700; line-height: 1.4; }
+    .logo-tagline { font-size: var(--ms-body); line-height: 1.5; color: var(--ms-muted); }
+  </style>
+  <div id="root" data-composition-id="logo-reveal">
+    <div id="logo-stack" class="logo-stack" dir="rtl" lang="ar">
+      <!-- Placeholder mark. When the logo exists: <img class="logo-mark" src="assets/logo.svg" alt=""> -->
+      <div id="logo-mark" class="logo-mark"></div>
+      <div id="logo-name" class="logo-name" data-var-text="name">موشن ستوديو</div>
+      <div id="logo-tagline" class="logo-tagline" data-var-text="tagline">فيديو يتكلم لغتين</div>
+    </div>
+  </div>
+  <script>
+    const { lang } = window.__hyperframes.getVariables();
+    const stack = document.querySelector("#logo-stack");
+    stack.lang = lang;
+    stack.dir = lang === "ar" ? "rtl" : "ltr";
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#logo-mark", { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.7, ease: "expo.out" }, 0.1);
+    tl.fromTo("#logo-name", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0.45);
+    tl.fromTo("#logo-tagline", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.75);
+    window.__timelines["logo-reveal"] = tl;
+  </script>
+</template>
+</body>
+</html>

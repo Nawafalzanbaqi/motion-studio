@@ -1,0 +1,38 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"lang","type":"enum","label":"Language","default":"ar","options":[{"value":"ar","label":"Arabic"},{"value":"en","label":"English"}]},
+  {"id":"headline","type":"string","label":"Headline","default":"جاهز لأول فيديو؟"},
+  {"id":"action","type":"string","label":"Button","default":"ابدأ الآن"},
+  {"id":"note","type":"string","label":"Link or handle","default":"motionstudio.example"}
+]'>
+<body>
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ms-bg); }
+    .cta-stack { position: absolute; top: var(--ms-safe-top); bottom: var(--ms-stack-bottom); left: var(--ms-safe-left); right: var(--ms-safe-right); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 48px; text-align: center; font-family: var(--ms-font-en); }
+    .cta-stack[lang="ar"] { font-family: var(--ms-font-ar); }
+    .cta-headline { font-size: var(--ms-title); font-weight: 700; line-height: 1.4; text-wrap: balance; color: var(--ms-ink); }
+    .cta-button { padding: 26px 72px; border-radius: 999px; background: var(--ms-accent); color: var(--ms-accent-ink); font-size: calc(var(--ms-body) * 1.15); font-weight: 700; line-height: 1.4; }
+    .cta-note { font-family: var(--ms-font-en); font-size: var(--ms-small); line-height: 1.5; color: var(--ms-muted); }
+  </style>
+  <div id="root" data-composition-id="cta">
+    <div id="cta-stack" class="cta-stack" dir="rtl" lang="ar">
+      <div id="cta-headline" class="cta-headline" data-var-text="headline">جاهز لأول فيديو؟</div>
+      <div id="cta-button" class="cta-button" data-var-text="action">ابدأ الآن</div>
+      <div id="cta-note" class="cta-note" dir="ltr" lang="en" data-var-text="note">motionstudio.example</div>
+    </div>
+  </div>
+  <script>
+    const { lang } = window.__hyperframes.getVariables();
+    const stack = document.querySelector("#cta-stack");
+    stack.lang = lang;
+    stack.dir = lang === "ar" ? "rtl" : "ltr";
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#cta-headline", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" }, 0.05);
+    tl.fromTo("#cta-button", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.6, ease: "expo.out" }, 0.4);
+    tl.fromTo("#cta-note", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.8);
+    window.__timelines["cta"] = tl;
+  </script>
+</template>
+</body>
+</html>

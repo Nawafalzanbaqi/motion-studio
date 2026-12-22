@@ -1,0 +1,54 @@
+/* Made by tools/theme.mjs from brand/tokens.json. Edit that file, then run: npm run theme */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 400;
+  src: local("Segoe UI");
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 700;
+  src: local("Segoe UI Bold");
+}
+
+:root {
+  --ms-bg: #0E1116;
+  --ms-surface: #1A1F29;
+  --ms-ink: #F5F7FA;
+  --ms-muted: #B4BDCB;
+  --ms-accent: #FFB224;
+  --ms-accent-ink: #1A1200;
+  --ms-font-ar: "IBM Plex Sans Arabic", "Inter", sans-serif;
+  --ms-font-en: "Inter", sans-serif;
+  --ms-radius: 28px;
+  --ms-safe-top: 108px;
+  --ms-safe-bottom: 108px;
+  --ms-safe-left: 192px;
+  --ms-safe-right: 192px;
+  --ms-stack-bottom: 108px;
+  --ms-low-left: 192px;
+  --ms-low-right: 192px;
+  --ms-caption-side: 192px;
+  --ms-caption-bottom: 100px;
+  --ms-title: 112px;
+  --ms-body: 52px;
+  --ms-small: 36px;
+  --ms-caption: 54px;
+}
+
+@media (orientation: portrait) {
+  :root {
+    --ms-safe-top: 288px;
+    --ms-safe-bottom: 672px;
+    --ms-safe-left: 192px;
+    --ms-safe-right: 192px;
+    --ms-stack-bottom: 900px;
+    --ms-low-left: 120px;
+    --ms-low-right: 300px;
+    --ms-caption-side: 300px;
+    --ms-caption-bottom: 676px;
+    --ms-title: 104px;
+    --ms-body: 52px;
+    --ms-small: 38px;
+    --ms-caption: 56px;
+  }
+}

@@ -1,0 +1,36 @@
+# Open items
+
+Work that was put off on purpose. Remove a line when it is done.
+
+## Waiting for the ElevenLabs API key (put off by the producer on 2026-12-22)
+- [ ] Add the key. The producer wants to do this from the dashboard; `npm run el:key` works today.
+- [ ] T1.1 `npm run el:check` prints the plan and remaining credits.
+- [ ] T1.2 `npm run el:voices` lists Arabic and English voices. The producer picks one of each -> `brand/voices.json`.
+- [ ] T1.3 Real micro voiceover "اختبار الصوت": mp3, timestamps and a valid `captions.ar.srt`.
+- [ ] Phase 8 `npm run doctor` (key and credits checks) and Phase 9 (real run) also need the key.
+
+## Decide in Phase 7
+- [ ] Key entry in the dashboard. The brief says the dashboard is read-only, so this needs one exception: a save-only field that works on this PC only and never shows the key back.
+
+## Before the first render
+- [ ] T0.2 `hyperframes doctor` wants 2 GB of free memory. It measured 0.8 GB on 2026-12-22.
+
+## Brand (placeholders in use)
+- [ ] Colours and logo in `brand/tokens.json` and `brand/logo/`. Set `status` to `approved` when they are final.
+- [ ] Arabic font. IBM Plex Sans Arabic is the plan, but its files are not in the project: Segoe UI stands in for it. Once the producer agrees to the download (npm package `@fontsource/ibm-plex-sans-arabic`, OFL licence, weights 400 and 700), put the files in `brand/fonts/`, list them in `fonts.ar.files`, and run `npm run theme`.
+- [ ] Git name and email. Commits use a placeholder set for this project only.
+
+## Phase 4
+- [ ] Give the `assets` agent an explicit tool list. The ElevenLabs MCP server also exposes voice-agent and workspace-member tools.
+- [ ] Decide how one video holds its four versions. Scenes are shared, but each size needs its own root file, and `hyperframes check` only reads `index.html` in a folder.
+
+## Phase 5
+- [ ] `tools/captions.mjs`: fill the blocks in `components/captions-*` from the word timings, with at most 5 words and 30 characters per block.
+
+## Phase 8
+- [ ] The HyperFrames skills live in the Windows user account, not in the project. On another PC run `npx hyperframes skills update` (add to README.ar.md and `npm run doctor`).
+
+## When needed
+- [ ] Figma import: `npx hyperframes skills update figma` (needs a FIGMA_TOKEN).
+- [ ] The lemo-opuscar style library is not downloaded yet. Its first use puts it in the user folder (`~/lemo-opuscar`).
+- Licence note: films made with lemo-opuscar are ours, commercial ones included, with no credit needed. Its guides (*.md) are CC BY-NC 4.0: do not sell or publish them, or build them into a paid product or service.

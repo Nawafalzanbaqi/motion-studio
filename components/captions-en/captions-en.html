@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<body>
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .cap-group { position: absolute; left: calc(var(--ms-caption-side) - 28px); right: calc(var(--ms-caption-side) - 28px); bottom: var(--ms-caption-bottom); text-align: center; font-family: var(--ms-font-en); font-size: var(--ms-caption); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+    .cap-line { padding: 10px 28px; border-radius: 18px; background: var(--ms-bg); color: var(--ms-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  </style>
+  <div id="root" data-composition-id="captions-en" dir="ltr" lang="en">
+    <!-- groups:start (one block per caption, data-at = second the word is spoken) -->
+    <div id="cap-en-1" class="clip cap-group" data-start="0.2" data-duration="1.8" data-track-index="0"><span class="cap-line"><span data-at="0.2">Motion</span> <span data-at="0.6">Studio</span> <span data-at="0.9">is</span> <span data-at="1.1">ready</span></span></div>
+    <div id="cap-en-2" class="clip cap-group" data-start="2.1" data-duration="1.7" data-track-index="0"><span class="cap-line"><span data-at="2.1">Start</span> <span data-at="2.4">your</span> <span data-at="2.7">first</span> <span data-at="3.0">video</span></span></div>
+    <!-- groups:end -->
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    for (const word of document.querySelectorAll("#root [data-at]")) {
+      tl.fromTo(word, { opacity: 0.35 }, { opacity: 1, duration: 0.12, ease: "none" }, Number(word.dataset.at));
+    }
+    window.__timelines["captions-en"] = tl;
+  </script>
+</template>
+</body>
+</html>

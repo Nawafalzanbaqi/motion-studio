@@ -1,0 +1,31 @@
+Validate a composition for common mistakes (hyperframes lint v0.10.61)
+
+USAGE hyperframes lint [OPTIONS] [DIR]
+
+ARGUMENTS
+
+  DIR    Project directory, or one composition .html file
+
+OPTIONS
+
+               --json    Output findings as JSON (Default: false)
+            --verbose    Show info-level findings (hidden by default) (Default: false)
+  --include-unmounted    Also lint compositions/ files that index.html never mounts (Default: false)
+       --lint-verbose    Same as --verbose (render, preview and publish spell it --lint-verbose) (Default: false)
+
+
+Examples:
+  # Lint the current project
+  hyperframes lint
+
+  # Lint a specific directory
+  hyperframes lint ./my-video
+
+  # Lint one composition file
+  hyperframes lint ./my-video/compositions/intro.html
+
+  # Output findings as JSON
+  hyperframes lint --json
+
+  # Include info-level findings
+  hyperframes lint --verbose

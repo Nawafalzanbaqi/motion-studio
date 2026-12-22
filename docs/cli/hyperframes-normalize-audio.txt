@@ -1,0 +1,27 @@
+Normalize a clip with sound to an absolute LUFS target, or match it to another clip (hyperframes normalize-audio v0.10.61)
+
+USAGE hyperframes normalize-audio [OPTIONS] [DIR] --target=<target>
+
+ARGUMENTS
+
+  DIR    Project directory
+
+OPTIONS
+
+  --reference=<reference>    Audio or video element id whose effective loudness should be preserved (omit to use --lufs)
+        --target=<target>    Audio or video element id whose data-volume should be set (Required)
+            --lufs=<lufs>    Absolute integrated loudness target without --reference (default -16) (Default: -16)
+                  --write    Persist the measured target gain into index.html (Default: false)
+  --tolerance=<tolerance>    Skip writes within this many LU (default 0.5) (Default: 0.5)
+                   --json    Print machine-readable output (Default: false)
+
+
+Examples:
+  # Bring one clip (audio or a video with sound) to -16 LUFS
+  hyperframes normalize-audio --target voiceover --write
+
+  # Measure two authored clips and preview the matching gain
+  hyperframes normalize-audio --reference target-audio --target user-audio
+
+  # Persist the measured gain into index.html
+  hyperframes normalize-audio --reference target-audio --target user-audio --write

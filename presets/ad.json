@@ -1,0 +1,13 @@
+{
+  "type": "ad",
+  "lane": "full",
+  "duration_seconds": { "min": 15, "max": 30, "default": 20 },
+  "hook_seconds_max": 2,
+  "hook_test": { "enabled": true, "variants": 3, "seconds": 3 },
+  "pace": { "shot_seconds": [1, 2.5], "music_bpm": 120 },
+  "captions": "always",
+  "structure": ["hook", "problem or desire", "product", "proof", "cta"],
+  "outputs": { "languages": ["ar", "en"], "aspects": ["16x9", "9x16"], "extras": ["youtube_thumbnail", "reel_cover", "srt"] },
+  "loudness_lufs": -14,
+  "asset_approval_over_credits": 500
+}

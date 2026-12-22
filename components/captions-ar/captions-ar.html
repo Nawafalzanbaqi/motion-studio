@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<body>
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .cap-group { position: absolute; left: calc(var(--ms-caption-side) - 28px); right: calc(var(--ms-caption-side) - 28px); bottom: var(--ms-caption-bottom); text-align: center; font-family: var(--ms-font-ar); font-size: var(--ms-caption); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+    .cap-line { padding: 10px 28px; border-radius: 18px; background: var(--ms-bg); color: var(--ms-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    /* Words stay display: inline, so English phrases inside Arabic keep their order (docs/rules-ar.md). */
+  </style>
+  <div id="root" data-composition-id="captions-ar" dir="rtl" lang="ar">
+    <!-- groups:start (one block per caption, data-at = second the word is spoken) -->
+    <div id="cap-ar-1" class="clip cap-group" data-start="0.2" data-duration="1.8" data-track-index="0"><span class="cap-line"><span data-at="0.2">Motion</span> <span data-at="0.6">Studio</span> <span data-at="1.1">جاهز</span></span></div>
+    <div id="cap-ar-2" class="clip cap-group" data-start="2.1" data-duration="1.7" data-track-index="0"><span class="cap-line"><span data-at="2.1">ابدأ</span> <span data-at="2.5">أول</span> <span data-at="2.8">فيديو</span> <span data-at="3.2">الآن!</span></span></div>
+    <!-- groups:end -->
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    for (const word of document.querySelectorAll("#root [data-at]")) {
+      tl.fromTo(word, { opacity: 0.35 }, { opacity: 1, duration: 0.12, ease: "none" }, Number(word.dataset.at));
+    }
+    window.__timelines["captions-ar"] = tl;
+  </script>
+</template>
+</body>
+</html>
