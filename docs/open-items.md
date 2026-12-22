@@ -25,7 +25,7 @@ Work that was put off on purpose. Remove a line when it is done.
 - [ ] Decide how one video holds its four versions. Scenes are shared, but each size needs its own root file, and `hyperframes check` only reads `index.html` in a folder.
 
 ## Phase 5
-- [ ] `tools/captions.mjs`: fill the blocks in `components/captions-*` from the word timings, with at most 5 words and 30 characters per block.
+- [ ] `tools/captions.mjs`: fill the blocks in `components/captions-*` from the word timings, with at most 5 words and 30 characters per block. Join neighbouring Latin words in Arabic lines with `&nbsp;`.
 
 ## Phase 8
 - [ ] The HyperFrames skills live in the Windows user account, not in the project. On another PC run `npx hyperframes skills update` (add to README.ar.md and `npm run doctor`).

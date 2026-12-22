@@ -11,6 +11,7 @@ Read this before writing or building anything in Arabic.
 ## Animation
 - Animate by word or by line. **Never by character:** Arabic letters join only inside one element, so splitting them breaks the word. Do not use SplitText `chars` on Arabic.
 - When a line mixes Arabic with English words, keep the word `<span>`s as `display: inline` and animate colour or opacity only. `inline-block` words follow the right-to-left order one by one, so "Motion Studio" would read "Studio Motion".
+- Join the words of a Latin name with `&nbsp;` ("Motion&nbsp;Studio"), so a line break never splits it.
 - To move words with `x`, `y` or `scale`, wrap each Latin phrase in one `inline-block` span, or move the whole line.
 - No `letter-spacing` on Arabic. It breaks the joins.
 
