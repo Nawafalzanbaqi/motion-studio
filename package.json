@@ -13,6 +13,7 @@
     "el:check": "node tools/elevenlabs.mjs check",
     "el:voices": "node tools/elevenlabs.mjs voices",
     "test:structure": "node --test tests/structure.test.mjs",
+    "test:agents": "node --test tests/agents.test.mjs",
     "test:el": "node --test tests/elevenlabs.test.mjs"
   }
 }

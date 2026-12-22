@@ -21,11 +21,16 @@ Work that was put off on purpose. Remove a line when it is done.
 - [ ] Git name and email. Commits use a placeholder set for this project only.
 
 ## Phase 4
-- [ ] Give the `assets` agent an explicit tool list. The ElevenLabs MCP server also exposes voice-agent and workspace-member tools.
-- [ ] Decide how one video holds its four versions. Scenes are shared, but each size needs its own root file, and `hyperframes check` only reads `index.html` in a folder.
+- [ ] Live tests T4.2 (dry question to each agent) and T4.3 (the reviewer tries to open scene code). The app loads new agent files only after a restart.
 
 ## Phase 5
-- [ ] `tools/captions.mjs`: fill the blocks in `components/captions-*` from the word timings, with at most 5 words and 30 characters per block. Join neighbouring Latin words in Arabic lines with `&nbsp;`.
+The agents already call these. Build them with exactly this interface:
+- [ ] `node tools/assemble.mjs voice <slug> <lang>` writes `audio/voice.<lang>.txt` from the storyboard.
+- [ ] `node tools/assemble.mjs timing <slug> <lang>` writes `timing.<lang>` into `storyboard.json` from the word times.
+- [ ] `node tools/assemble.mjs root <slug> <lang> <aspect>` writes `hf/index.html` for one version, with scenes, captions, voice, music and effects. It also copies the theme, fonts and assets into `hf/assets/`.
+- [ ] `node tools/check.mjs <slug>` and `node tools/cost-log.mjs add <slug> --agent <name> --credits <n> --note <text>`.
+- [ ] `tools/captions.mjs`: write `hf/compositions/<lang>/captions.html` from `components/captions-*` and the word times, with at most 5 words and 30 characters per block. Join neighbouring Latin words in Arabic lines with `&nbsp;`.
+- [ ] Test that every command named in `.claude/agents/` exists.
 
 ## Phase 8
 - [ ] The HyperFrames skills live in the Windows user account, not in the project. On another PC run `npx hyperframes skills update` (add to README.ar.md and `npm run doctor`).

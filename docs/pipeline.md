@@ -10,7 +10,7 @@ Each video lives in `videos/<slug>/`. A stage is finished only when its gate pas
 | 2 | script ⛔ | scriptwriter | `script.ar.md`, `script.en.md` | One script per requested language. Estimated length fits the preset. **The producer approved it** |
 | 3 | storyboard ⛔ | storyboarder | `storyboard.json` | Valid JSON, unique scene ids, text for every language, layout notes for every aspect. **The producer approved it** |
 | 4 | audio ∥ assets | audio, assets | `audio/`, `assets/manifest.json` | Voiceover, timestamps and captions per language. Every file named in the storyboard exists |
-| 5 | scenes | scene-builder, one per scene | `hf/compositions/<scene>.html` | Scene count matches the storyboard. Lint is clean. Durations match the audio within 0.2 s |
+| 5 | scenes | scene-builder, one per scene | `hf/compositions/<lang>/<scene>.html` | Scene count matches the storyboard. Lint is clean. Durations match the audio within 0.2 s |
 | 6 | check | Director | `review/check.json` | `hyperframes check` has no errors and the Arabic rules pass |
 | 7 | visual QA | qa-reviewer | `review/report.json` | Verdict is pass. At most 2 fix rounds, then ask the producer |
 | 8 | master render | renderer | `out/` | Right size and duration, video and audio streams present |
@@ -45,6 +45,10 @@ After the storyboard is approved, build 3 different hooks of 3 seconds. Render e
 | Final file | `npx hyperframes render -q delivery` |
 
 Exact options are in `docs/cli/`. The commands for state, gates and costs arrive in Phase 5.
+
+## Versions
+
+The four versions share the scenes. HyperFrames reads one `index.html`, so `node tools/assemble.mjs root <slug> <lang> <aspect>` writes it for one version at a time. Check, review and render that version, then switch.
 
 ## File names
 

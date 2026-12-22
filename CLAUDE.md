@@ -34,6 +34,11 @@ brief → script ⛔ → storyboard ⛔ → audio ∥ assets → scenes → chec
 
 Use Fable only when the producer asks for it.
 
+Giving work to an agent:
+- Name the slug, language, aspect and scene id. Add the producer's notes in their own words. The agent finds the files itself.
+- Answers start with `DONE`, `PASS`, `FAIL`, `NEEDS APPROVAL` or `BLOCKED`. Take `NEEDS APPROVAL` to the producer with the amount. After a yes, start the agent again and state the approved credits.
+- Agents do not see this file. Their rules are in `.claude/agents/`.
+
 ## Rules that never bend
 1. **Secrets.** The ElevenLabs key lives only in `.env`. Never read, print, log or commit that file. The scripts load it themselves.
 2. **Money.** Estimate the cost before generating images or video. If it is above `asset_approval_over_credits` in the preset, ask the producer first.
@@ -66,6 +71,7 @@ Use Fable only when the producer asks for it.
 | `brand/` | Colours, fonts, logo, voices, pronunciation |
 | `components/` | Reusable blocks. See `components/README.md` |
 | `references/` | Approved videos to learn from |
+| `docs/storyboard.md` | Format of `storyboard.json` and the files made from it |
 | `docs/lessons.md` | What the producer liked and rejected. Read before a new video, update after each one |
 | `docs/open-items.md` | Work that was put off |
 | `.studio/` | Runtime data. Not in git |
@@ -87,4 +93,4 @@ This PC has 8 GB of memory: run one render at a time.
 Commit after every approval: `video(<slug>): <stage> approved`. Never commit `.env` or anything in `videos/*/out/`.
 
 ## Build status
-The studio itself is being built in phases. Done: 0 to 3. Next: 4 agents, 5 tools and slash commands, 6 hooks and permissions, 7 dashboard, 8 tests, 9 real test video. The agents in the table do not exist until Phase 4. Remove this section after Phase 9.
+The studio itself is being built in phases. Done: 0 to 4. Next: 5 tools and slash commands, 6 hooks and permissions, 7 dashboard, 8 tests, 9 real test video. The agents already name tools that arrive in Phase 5 (`docs/open-items.md`). Remove this section after Phase 9.

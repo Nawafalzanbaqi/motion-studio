@@ -23,3 +23,7 @@ videos/*/out/
 videos/*/review/*.png
 videos/*/review/*.jpg
 videos/*/hf/renders/
+videos/*/review/frames/
+videos/*/review/build/
+videos/*/review/draft/
+videos/*/review/cover/
