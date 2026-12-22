@@ -5,7 +5,8 @@
   <style>
     #root { position: absolute; inset: 0; }
     .cap-group { position: absolute; left: calc(var(--ms-caption-side) - 28px); right: calc(var(--ms-caption-side) - 28px); bottom: var(--ms-caption-bottom); text-align: center; font-family: var(--ms-font-en); font-size: var(--ms-caption); font-weight: 700; line-height: 1.5; text-wrap: balance; }
-    .cap-line { padding: 10px 28px; border-radius: 18px; background: var(--ms-bg); color: var(--ms-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    /* One box behind all lines. A box per line would cover the tashkeel and the low letters of the line above. */
+    .cap-line { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 10px 28px; border-radius: 18px; background: var(--ms-bg); color: var(--ms-ink); text-wrap: balance; }
   </style>
   <div id="root" data-composition-id="captions-en" dir="ltr" lang="en">
     <!-- groups:start (one block per caption, data-at = second the word is spoken) -->
